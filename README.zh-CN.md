@@ -48,20 +48,9 @@
 
 ## 隐私与权限
 
-- **密钥仅存本地钥匙串**：API 令牌保存在你的操作系统钥匙串中，仅通过 HTTPS 发送给 `https://s.ee`，不会写入本地存储。
-- **网络访问范围**：仅连接 `https://s.ee`、S.EE 官方图片 CDN（`files.seeusercontent.com`、`i.see.you`、`s2.loli.net`，用于加载缩略图）以及 `https://esm.sh`（由 Metrix.Bar 缓存运行时依赖库）。
+- **密钥仅存本地钥匙串**：API 令牌保存在你的操作系统钥匙串中，仅通过 HTTPS 发送给 `https://s.ee`。
+- **网络访问范围**：仅连接 `https://s.ee` 与 S.EE 官方图片 CDN（`files.seeusercontent.com`、`i.see.you`、`s2.loli.net`，用于加载缩略图）。
 - **右键菜单按需开关**：「通过 S.EE 分享」文件管理器右键动作可在 Metrix.Bar 看板设置中随时开启或关闭。
-
-## 开发
-
-```sh
-pnpm install
-pnpm check
-pnpm test
-pnpm build
-```
-
-构建产物输出至 `dist/see.bar`。
 
 ## 许可证
 

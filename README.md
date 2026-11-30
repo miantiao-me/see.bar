@@ -48,20 +48,9 @@ Shorten links, share text snippets, screenshots, and files, and keep an eye on y
 
 ## Privacy & Permissions
 
-- **Your token stays local**: Your API token is stored in your OS Keychain and sent only to `https://s.ee` over HTTPS — never written to local storage.
-- **Network access**: Connects only to `https://s.ee`, S.EE's image CDNs (`files.seeusercontent.com`, `i.see.you`, `s2.loli.net`) for thumbnails, and `https://esm.sh` for runtime libraries cached by Metrix.Bar.
+- **Your token stays local**: Your API token is stored in your OS Keychain and sent only to `https://s.ee` over HTTPS.
+- **Network access**: Connects only to `https://s.ee` and S.EE's image CDNs (`files.seeusercontent.com`, `i.see.you`, `s2.loli.net`) for thumbnails.
 - **Optional file manager action**: The **Share via S.EE** right-click action can be enabled or disabled anytime in Metrix.Bar dashboard settings.
-
-## Development
-
-```sh
-pnpm install
-pnpm check
-pnpm test
-pnpm build
-```
-
-The build writes the importable bundle to `dist/see.bar`.
 
 ## License
 
