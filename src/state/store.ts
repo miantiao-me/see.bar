@@ -137,6 +137,7 @@ export const store = {
     const saved = readStored<string>(RANGE_KEY, "today");
     return saved === "today" || saved === "month" ? saved : "today";
   })(),
+  listExpanded: false,
   listTab: ((): ListTab => {
     const saved = readStored<string>(TAB_KEY, "recent");
     return saved === "recent" || saved === "top" ? saved : "recent";
@@ -241,10 +242,6 @@ export function cycleCopyFormat(): void {
 export function setPrivateUpload(value: boolean): void {
   store.privateOverride = value;
   $metrix.invalidate();
-}
-
-export function togglePrivateUpload(): void {
-  setPrivateUpload(!isPrivateUpload());
 }
 
 export function setQrFor(url: string): void {

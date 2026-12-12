@@ -10,13 +10,16 @@ Shorten links, share text snippets, screenshots, and files, and keep an eye on y
 
 ## What You Can Do
 
-- **Shorten links and share text in one click**: Open the panel with a URL on your clipboard to auto-fill and shorten it immediately, type any note or snippet to publish a text share, or click the lock button next to the input to switch private file uploads on the fly. Generated links are copied automatically and can be opened as a QR code right inside the panel.
+Drag the completed link into another app or use the copy icon to put it on the clipboard.
+
+- **Shorten links and share text in one click**: Open the panel with a URL on your clipboard to fill the composer, then press Enter to shorten it, type any note or snippet to publish a text share, or click the lock button next to the input to switch private file uploads on the fly. Generated links are copied automatically and can be opened as a QR code right inside the panel.
 - **Share from anywhere on your desktop**:
   - **File manager right-click**: Select up to 256 files (up to 1 GiB per batch) in Finder, File Explorer, GNOME Files, Dolphin, or Thunar and choose **Share via S.EE** to upload in the background with live progress, cancellation, and retry.
   - **Menu bar & drag-and-drop**: Drop files directly onto the menu bar icon or panel, capture a screen region, or right-click the menu bar icon to share your clipboard, pick files, or copy any of your 5 most recent shares.
   - **Screen notch (Plus)**: Drop files, images, links, or text onto the notch to share immediately, track active uploads via the live progress ring, or open the notch to paste clipboard content, capture a screenshot, and copy recent links.
 - **Keep an eye on usage and link traffic**: Switch between **Today** and **Month** totals (with links, files, and text breakdown), monitor short link visits and storage capacity with automatic quota warnings, scan your 14-day sharing activity chart, and toggle between **Recent** shares (with image thumbnails) and **Top** links ranked by visits.
 - **Copy in the format you need**: Cycle between **URL**, **Markdown**, and **HTML** with one click, drag any item straight out into another app, or right-click a row to copy, preview its QR code, open it in your browser, or permanently delete it from S.EE.
+- **Find a share**: Recent and Top each show three entries at first. Use the expand icon to browse more. The file privacy switch applies only to uploads, not to links or text.
 - **Pin desktop widgets**: Add small, medium, or large system widgets on macOS, Windows, or Linux to keep total link visits, daily activity, and storage usage always in view.
 
 ## Install & Connect

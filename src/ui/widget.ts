@@ -48,7 +48,7 @@ function wBar(label: string, value: string, fraction: number, color: string): VN
     h(
       "Row",
       { gap: 6 },
-      wText(label, { fontSize: 12 }),
+      h("Column", { width: 194 }, wText(label, { fontSize: 12 })),
       h("Spacer"),
       wText(value, { fontSize: 12, fontWeight: 600 }),
     ),
@@ -84,13 +84,15 @@ function buildWidget(family: Family): VNode {
     );
   }
 
-  const { usage, links, texts, files, updatedAt } = store.account;
-  if (!usage && !links.length) {
+  const { usage, links, texts, files, updatedAt, error, listErrors } = store.account;
+  if (!usage && !links.length && !texts.length && !files.length) {
     return wNote(
       header,
-      isRefreshing() || !updatedAt
-        ? tr("正在读取…", "Loading…")
-        : tr("还没有分享记录", "No shares yet"),
+      error || listErrors.links
+        ? tr("读取失败，请刷新", "Refresh to retry")
+        : isRefreshing() || !updatedAt
+          ? tr("正在读取…", "Loading…")
+          : tr("还没有分享记录", "No shares yet"),
     );
   }
 
@@ -101,95 +103,81 @@ function buildWidget(family: Family): VNode {
   const storage = storageStats(usage);
   const linkName = (item: (typeof links)[number]) => item.slug || stripProtocol(item.short_url);
 
-  if (family === "small" && $metrix.platform === "windows") {
-    return h(
-      "Column",
-      { gap: 6 },
-      header,
-      h(
-        "Row",
-        { gap: 10, alignItems: "center" },
-        h(
-          "Column",
-          { gap: 2, width: 108 },
-          wText(compactCount(visits), { fontSize: 26, fontWeight: 700 }),
-          wText(tr(`今日 ${today} 次分享`, `${today} shares today`), {
-            fontSize: 11,
-            color: "secondary",
-          }),
-        ),
-        wChart(activity.counts, accent),
-      ),
-    );
-  }
-
+  const total = usage ? compactCount(today) : "—";
+  const views = listErrors.links ? "—" : compactCount(visits);
+  const summary = tr(
+    `最近 ${links.length} 条短链访问 ${views}`,
+    `${views} visits · last ${links.length} links`,
+  );
+  const caption = tr("今日分享", "Shares today");
+  const trend = Object.values(listErrors).some(Boolean) ? null : activity.counts;
+  const large = family === "large";
   if (family === "small") {
     return h(
       "Column",
       { gap: 4 },
       header,
       h("Spacer"),
-      wText(compactCount(visits), { fontSize: 28, fontWeight: 700 }),
-      wText(tr(`最近 ${links.length} 条短链累计访问`, `Visits, last ${links.length} links`), {
-        fontSize: 11,
-        color: "secondary",
-        maxLines: 2,
-      }),
-      ranked[0]
-        ? wText(`${tr("热门", "Top")} · ${linkName(ranked[0])}`, {
-            fontSize: 11,
-            color: "secondary",
-          })
-        : wText(tr(`今日分享 ${today} 次`, `${today} shares today`), {
-            fontSize: 11,
-            color: "secondary",
-          }),
+      wText(caption, { fontSize: 11, color: "secondary" }),
+      wText(total, { fontSize: 27, fontWeight: 650 }),
+      trend ? wChart(trend, accent, 26) : null,
+      wText(summary, { fontSize: 11, color: "secondary", maxLines: 2 }),
     );
   }
-
   const max = Math.max(1, num(ranked[0]?.visit_count));
-  const count = family === "large" ? 5 : 3;
   return h(
     "Column",
-    { gap: family === "large" ? 8 : 5 },
+    { gap: large ? 10 : 6 },
     header,
     h(
       "Row",
-      { gap: 8, alignItems: "end" },
-      wText(compactCount(visits), { fontSize: family === "large" ? 26 : 20, fontWeight: 700 }),
-      wText(tr(`次访问 · 今日 ${today} 次分享`, `visits · ${today} shares today`), {
-        fontSize: 11,
-        color: "secondary",
-      }),
-    ),
-    family === "large" && activity.total > 0 ? wChart(activity.counts, accent, 44) : null,
-    ...ranked
-      .slice(0, count)
-      .map((item) =>
-        wBar(
-          linkName(item),
-          compactCount(num(item.visit_count)),
-          num(item.visit_count) / max,
-          accent,
-        ),
+      { gap: 10, alignItems: "center" },
+      h(
+        "Column",
+        { width: 110, gap: 2 },
+        wText(caption, { fontSize: 11, color: "secondary" }),
+        wText(total, { fontSize: large ? 28 : 22, fontWeight: 650 }),
       ),
-    family === "large" && usage
+      trend ? wChart(trend, accent, large ? 62 : 40) : null,
+    ),
+    wText(summary, { fontSize: 12, fontWeight: 600 }),
+    ...(!listErrors.links
+      ? ranked
+          .slice(0, large ? 4 : 2)
+          .map((item) =>
+            large
+              ? wBar(
+                  linkName(item),
+                  compactCount(num(item.visit_count)),
+                  num(item.visit_count) / max,
+                  accent,
+                )
+              : h(
+                  "Row",
+                  { gap: 8 },
+                  h("Column", { width: 192 }, wText(linkName(item), { fontSize: 11 })),
+                  h("Spacer"),
+                  wText(compactCount(num(item.visit_count)), { fontSize: 11, fontWeight: 600 }),
+                ),
+          )
+      : []),
+    h("Spacer"),
+    large && usage
       ? wText(
           tr(
-            `存储 ${formatStorageMb(storage.usedMb)}${storage.unlimited ? "" : ` / ${formatStorageMb(storage.limitMb)}`} · ${num(usage.file_count)} 个文件`,
-            `Storage ${formatStorageMb(storage.usedMb)}${storage.unlimited ? "" : ` / ${formatStorageMb(storage.limitMb)}`} · ${num(usage.file_count)} files`,
+            `存储 ${formatStorageMb(storage.usedMb)}${storage.unlimited ? "" : ` / ${formatStorageMb(storage.limitMb)}`} · ${compactCount(num(usage.file_count))} 个文件`,
+            `Storage ${formatStorageMb(storage.usedMb)}${storage.unlimited ? "" : ` / ${formatStorageMb(storage.limitMb)}`} · ${compactCount(num(usage.file_count))} files`,
           ),
           { fontSize: 11, color: "secondary" },
         )
       : null,
-    h("Spacer"),
   );
 }
 
 export function widgetView(): Record<Family, VNode> {
   return {
-    small: buildWidget("small"),
-    medium: buildWidget("medium"),
+    small: buildWidget($metrix.platform === "windows" ? "medium" : "small"),
+    medium: buildWidget($metrix.platform === "windows" ? "small" : "medium"),
     large: buildWidget("large"),
   };
 }

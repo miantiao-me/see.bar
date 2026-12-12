@@ -12,7 +12,6 @@ const BRAND_LIGHT_BAR = "#0478571f";
 export const BRAND_DARK = "#34d399";
 const BRAND_DARK_TINT = "#34d39926";
 const BRAND_CHART_DARK = "#00bb7f";
-const BRAND_BTN_DARK = "#059669";
 
 interface DarkQuery {
   matches: boolean;
@@ -34,10 +33,19 @@ export const brand = () => (prefersDark() ? BRAND_DARK : BRAND_LIGHT);
 export const brandTint = () => (prefersDark() ? BRAND_DARK_TINT : BRAND_LIGHT_TINT);
 export const brandBar = () => (prefersDark() ? BRAND_DARK_TINT : BRAND_LIGHT_BAR);
 export const brandFill = () => (prefersDark() ? BRAND_CHART_DARK : BRAND_LIGHT);
-export const brandButtonBg = () => (prefersDark() ? BRAND_BTN_DARK : BRAND_LIGHT);
+export const brandButtonBg = brand;
+export const brandButtonInk = () => (prefersDark() ? "#052e24" : "#ffffff");
+export const muted = () => (prefersDark() ? "#adbfba" : "#53665e");
+export const paper = () => (prefersDark() ? "#101816" : "#f4f8f7");
+export const card = () => (prefersDark() ? "#192421" : "#ffffff");
+export const rule = () => (prefersDark() ? "#31423c" : "#d8e4df");
 
 export const ICON_NAMES = {
+  expand: "ri:expand-up-down-line",
+  collapse: "ri:contract-up-down-line",
   refresh: "ri:refresh-line",
+  settings: "ri:settings-3-line",
+  trash: "ri:delete-bin-line",
   external: "ri:external-link-line",
   upload: "ri:upload-cloud-2-line",
   link: "ri:link",

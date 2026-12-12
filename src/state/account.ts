@@ -24,6 +24,7 @@ const TAB_KEY = "see.tab";
 
 export function setListTab(next: ListTab): void {
   if (store.listTab === next) return;
+  store.listExpanded = false;
   store.listTab = next;
   writeStored(TAB_KEY, next);
   if (next === "recent") scheduleThumbEnrich();
@@ -53,6 +54,7 @@ export function setToken(value: string): void {
   store.draftRevision++;
   store.clipboardEpoch++;
   store.token = value;
+  store.listExpanded = false;
   store.account = emptyAccount();
   store.composer = { kind: "idle", error: "" };
   store.batch = null;

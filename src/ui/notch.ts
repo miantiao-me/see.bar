@@ -34,6 +34,7 @@ function notchPillButton(
     {
       key,
       label: textLabel,
+      focusRingColor: BRAND_DARK,
       grow: 1,
       minWidth: 0,
       height: 28,
@@ -88,6 +89,7 @@ function notchIdleStage(): VNode {
       "ButtonBase",
       {
         key: "notch-drop",
+        focusRingColor: BRAND_DARK,
         label: tr("选择文件上传", "Choose files to upload"),
         onClick: () => pickFiles(),
         fillWidth: true,
@@ -141,7 +143,7 @@ function notchIdleStage(): VNode {
 }
 
 export function notchExpandedView(): VNode {
-  if (!store.token) return configView();
+  if (!store.token) return configView(true);
   const stage = isUploading()
     ? uploadProgressCard(true)
     : batchNeedsAttention()

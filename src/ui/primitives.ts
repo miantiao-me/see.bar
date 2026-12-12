@@ -1,9 +1,17 @@
 import {
+  BRAND_DARK,
   ICON_NAMES,
   PANEL_HEIGHT,
   PANEL_WIDTH,
   SITE_URL,
   brand,
+  prefersDark,
+  brandButtonBg,
+  brandButtonInk,
+  paper,
+  muted,
+  brandBar,
+  rule,
   fileIconName,
   type IconName,
 } from "../config/theme.ts";
@@ -83,7 +91,9 @@ const TONE_TEXT: Record<Tone, string> = {
   success: "text-success",
   warning: "text-warning",
   danger: "text-danger",
-  accent: "text-accent",
+  get accent() {
+    return `text-[${brand()}]`;
+  },
   muted: "text-textMuted",
 };
 
@@ -120,10 +130,13 @@ export function toolButton(
     active?: boolean;
     size?: number;
     box?: number;
+    compact?: boolean;
   } = {},
 ): VNode {
   const iconSize = options.size ?? 14;
-  const box = options.box ?? 26;
+  const box = options.box ?? 28;
+  const accent = options.compact ? BRAND_DARK : brand();
+  const ink = options.compact ? "#ffffffcc" : muted();
   return h(
     "ButtonBase",
     {
@@ -134,18 +147,17 @@ export function toolButton(
       label: tooltip,
       tooltip,
       disabled: options.disabled ?? false,
-      tw: `rounded-lg shrink-0 focus-visible:bg-surfacePressed ${
+      focusRingColor: accent,
+      tw: `rounded-lg shrink-0 ${
         options.disabled
           ? "opacity-35"
           : options.active
-            ? "cursor-pointer bg-surfaceHover hover:bg-surfacePressed"
-            : "cursor-pointer hover:bg-surfaceHover active:bg-surfacePressed"
+            ? `cursor-pointer bg-[${accent}]/15 hover:bg-[${accent}]/25 active:opacity-75`
+            : "cursor-pointer hover:bg-text/10 active:bg-text/15"
       }`,
       ...(options.disabled ? {} : { onClick }),
     },
-    options.spin
-      ? spinIcon(iconSize)
-      : Icon(name, iconSize, options.active ? brand() : "textMuted"),
+    options.spin ? spinIcon(iconSize, ink) : Icon(name, iconSize, options.active ? accent : ink),
   );
 }
 
@@ -200,13 +212,13 @@ export function shareAvatar(share: ShareItem, size: number, darkSurface = false)
       width: size,
       height: size,
       radius: 7,
-      background: darkSurface ? "#ffffff14" : "surface",
+      background: darkSurface ? "#ffffff14" : brandBar(),
       borderWidth: 1,
-      borderColor: darkSurface ? "#ffffff1a" : "border",
+      borderColor: darkSurface ? "#ffffff1a" : "#00000000",
       center: true,
       shrink: 0,
     },
-    Icon(shareIconName(share), Math.round(size * 0.54), darkSurface ? "#ffffffb3" : "textMuted"),
+    Icon(shareIconName(share), Math.round(size * 0.54), darkSurface ? "#ffffffb3" : brand()),
   );
 }
 
@@ -216,7 +228,7 @@ export function shareListRow(share: ShareItem, compact: boolean): VNode {
     Boolean,
   );
   const primaryText = compact ? { textColor: "#ffffff" } : {};
-  const mutedText = compact ? { textColor: "#ffffff8c" } : {};
+  const mutedText = { textColor: compact ? "#ffffffaa" : muted() };
   return h(
     "ButtonBase",
     {
@@ -225,6 +237,7 @@ export function shareListRow(share: ShareItem, compact: boolean): VNode {
       fillWidth: true,
       radius: 9,
       paddingX: compact ? 6 : 8,
+      focusRingColor: compact ? BRAND_DARK : brand(),
       label: share.title,
       tooltip: `${share.url}\n${tr("点击复制 · 右键更多操作", "Click to copy · Right-click for actions")}`,
       onClick: () => copyShare(share),
@@ -232,7 +245,7 @@ export function shareListRow(share: ShareItem, compact: boolean): VNode {
       dragData: { text: drag },
       tw: compact
         ? "cursor-pointer hover:bg-[#ffffff14] active:opacity-80"
-        : "cursor-pointer hover:bg-surfaceHover active:opacity-80",
+        : "cursor-pointer hover:bg-text/10 focus-visible:bg-text/15 active:opacity-80",
     },
     h(
       "Row",
@@ -252,19 +265,59 @@ export function shareListRow(share: ShareItem, compact: boolean): VNode {
       ),
       h(
         "Column",
-        { tw: "items-end gap-0.5 shrink-0" },
-        T(subParts[0] ?? " ", { tw: "text-[11px] text-textMuted tabular-nums", ...mutedText }),
-        T(subParts[1] ?? " ", { tw: "text-[10.5px] text-textMuted tabular-nums", ...mutedText }),
+        { tw: "items-end gap-0.5 shrink-0 max-w-[96px]" },
+        T(subParts[0] ?? " ", {
+          tw: "text-[11px] text-textMuted tabular-nums truncate",
+          ...mutedText,
+        }),
+        T(subParts[1] ?? " ", {
+          tw: "text-[10.5px] text-textMuted tabular-nums truncate",
+          ...mutedText,
+        }),
       ),
     ),
   );
 }
 
-export function configView(): VNode {
+export function actionButton(
+  label: string,
+  onClick: () => unknown,
+  options: {
+    icon?: IconName;
+    tone?: "primary" | "danger";
+    autoFocus?: boolean;
+    compact?: boolean;
+  } = {},
+): VNode {
+  const accent = options.compact ? BRAND_DARK : brandButtonBg();
+  const primaryInk = options.compact ? "#052e24" : brandButtonInk();
+  const secondaryInk = options.compact ? "#ffffff" : muted();
+  const ink =
+    options.tone === "danger" ? "#ffffff" : options.tone === "primary" ? primaryInk : secondaryInk;
+  const background =
+    options.tone === "danger" ? "#b42335" : options.tone === "primary" ? accent : "transparent";
+  return h(
+    "ButtonBase",
+    {
+      label,
+      onClick,
+      ...(options.autoFocus ? { autoFocus: true } : {}),
+      focusRingColor: accent,
+      background,
+      borderWidth: 1,
+      borderColor: options.tone ? "transparent" : options.compact ? "#ffffff40" : rule(),
+      tw: "flex-row items-center justify-center gap-1.5 h-8 px-3 rounded-lg cursor-pointer hover:opacity-85 active:opacity-70",
+    },
+    options.icon ? Icon(options.icon, 14, ink) : null,
+    T(label, { textColor: ink, tw: "text-[12px] font-semibold" }),
+  );
+}
+
+export function configView(compact = false): VNode {
   return h(
     "Column",
     { tw: "flex-1 size-full min-h-0 items-center justify-center gap-2 px-8 py-6" },
-    Icon("share", 24, "textMuted"),
+    Icon("share", 24, compact ? BRAND_DARK : brand()),
     T(tr("连接 S.EE", "Connect to S.EE"), { tw: "text-[14px] font-semibold text-center" }),
     T(
       tr(
@@ -273,23 +326,32 @@ export function configView(): VNode {
       ),
       { tw: "text-[12px] text-textMuted text-center leading-snug" },
     ),
-    h("Button", {
-      text: tr("打开 S.EE 控制台", "Open S.EE console"),
-      onClick: () => openUrl(SITE_URL),
-      tw: "mt-2",
+    $metrix.settings
+      ? actionButton(
+          tr("打开设置", "Open Settings"),
+          () => $metrix.settings?.open({ section: "inputs" }),
+          { icon: "settings", tone: "primary", compact },
+        )
+      : null,
+    actionButton(tr("打开 S.EE 控制台", "Open S.EE console"), () => openUrl(SITE_URL), {
+      icon: "external",
+      tone: $metrix.settings ? undefined : "primary",
+      compact,
     }),
   );
 }
 
 export function panelFrame(child: VNode): VNode {
   return h(
-    "Column",
+    "Themed",
     {
+      theme: prefersDark() ? "vantablack" : "white",
       preferredWidth: PANEL_WIDTH,
-      preferredHeight: PANEL_HEIGHT,
-      safeArea: true,
+      preferredHeight: store.token ? PANEL_HEIGHT : 264,
+
+      background: paper(),
       tw: "size-full min-w-0 min-h-0 text-text",
     },
-    child,
+    h("Column", { safeArea: true, tw: "size-full min-w-0 min-h-0" }, child),
   );
 }

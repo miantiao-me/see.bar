@@ -1,4 +1,12 @@
-import { NOTCH_STAGE_HEIGHT, brand, fileIconName, progressRingSvg } from "../config/theme.ts";
+import {
+  BRAND_DARK,
+  card,
+  rule,
+  NOTCH_STAGE_HEIGHT,
+  brand,
+  fileIconName,
+  progressRingSvg,
+} from "../config/theme.ts";
 import { bytes } from "../domain/stats.ts";
 import { shareNative } from "../state/composer.ts";
 import { store, tr, type UploadItem } from "../state/store.ts";
@@ -14,7 +22,17 @@ import {
 } from "../state/upload.ts";
 import { Icon, T, h, svgIcon, toolButton, type VNode } from "./primitives.ts";
 
-function queueRow(item: UploadItem): VNode {
+function uploadStyle(compact: boolean) {
+  return {
+    tw: "gap-2 p-3 rounded-xl shrink-0",
+    background: compact ? "#ffffff12" : card(),
+    borderWidth: 1,
+    borderColor: compact ? "#ffffff20" : rule(),
+    ...(compact ? { height: NOTCH_STAGE_HEIGHT } : {}),
+  };
+}
+
+function queueRow(item: UploadItem, accent: string): VNode {
   const right =
     item.status === "queued"
       ? T(bytes(item.size), { tw: "text-[11px] text-textMuted shrink-0 tabular-nums" })
@@ -22,11 +40,12 @@ function queueRow(item: UploadItem): VNode {
         ? h("Progress", {
             value: item.size > 0 ? item.sent / item.size : -1,
             width: 52,
-            color: brand(),
+            textColor: accent,
+            label: item.name,
             shrink: 0,
           })
         : item.status === "done"
-          ? Icon("checkCircle", 14, brand())
+          ? Icon("checkCircle", 14, accent)
           : Icon("alert", 14, "danger");
 
   return h(
@@ -44,6 +63,7 @@ function queueRow(item: UploadItem): VNode {
 
 export function uploadProgressCard(compact: boolean): VNode {
   const job = store.batch!;
+  const accent = compact ? BRAND_DARK : brand();
   const handledCount = job.items.filter((i) => i.status === "done" || i.status === "failed").length;
   const heading = job.items.length
     ? tr(
@@ -56,13 +76,13 @@ export function uploadProgressCard(compact: boolean): VNode {
     "Column",
     {
       key: "upload-progress",
-      tw: "gap-2 p-3 rounded-xl bg-surface shrink-0",
-      ...(compact ? { height: NOTCH_STAGE_HEIGHT } : { maxHeight: 152 }),
+      ...uploadStyle(compact),
+      maxHeight: 152,
     },
     h(
       "Row",
       { tw: "items-center gap-2.5 shrink-0" },
-      svgIcon(progressRingSvg(uploadProgress()), 20, brand()),
+      svgIcon(progressRingSvg(uploadProgress()), 20, accent),
       h(
         "Column",
         { tw: "flex-1 min-w-0 gap-0.5" },
@@ -71,17 +91,17 @@ export function uploadProgressCard(compact: boolean): VNode {
           tw: "text-[11px] text-textMuted tabular-nums",
         }),
       ),
-      h("Button", {
-        key: "cancel-upload",
-        text: tr("取消", "Cancel"),
-        onClick: cancelUpload,
+      toolButton("cancel-upload", "closeCircle", tr("取消上传", "Cancel upload"), cancelUpload, {
+        compact,
+        size: 16,
+        disabled: job.controller.signal.aborted,
       }),
     ),
     job.items.length
       ? h(
           "Scroll",
-          { tw: "flex-1 min-h-0" },
-          h("Column", { tw: "gap-0.5" }, ...job.items.map(queueRow)),
+          { tw: "min-h-0", height: compact ? 22 : Math.min(job.items.length, 3) * 24 - 2 },
+          h("Column", { tw: "gap-0.5" }, ...job.items.map((item) => queueRow(item, accent))),
         )
       : null,
   );
@@ -89,18 +109,18 @@ export function uploadProgressCard(compact: boolean): VNode {
 
 export function uploadResultCard(compact: boolean): VNode {
   const job = store.batch!;
+  const accent = compact ? BRAND_DARK : brand();
   const info = batchSummary(job);
   const failed = job.items.filter((i) => i.status === "failed");
   const retryable = retryableUploadItems();
   const iconColor =
-    info.tone === "success" ? brand() : info.tone === "muted" ? "textMuted" : info.tone;
+    info.tone === "success" ? accent : info.tone === "muted" ? "textMuted" : info.tone;
 
   return h(
     "Column",
     {
       key: "upload-result",
-      tw: "gap-2 p-3 rounded-xl bg-surface shrink-0",
-      ...(compact ? { height: NOTCH_STAGE_HEIGHT } : {}),
+      ...uploadStyle(compact),
     },
     h(
       "Row",
@@ -109,16 +129,21 @@ export function uploadResultCard(compact: boolean): VNode {
       h(
         "Column",
         { tw: "flex-1 min-w-0 gap-0.5" },
-        T(info.title, { tw: "text-[12.5px] font-semibold truncate" }),
+        T(info.title, { tw: "text-[12.5px] font-semibold truncate", tooltip: info.title }),
         info.detail
-          ? T(info.detail, { tw: "text-[11px] text-textMuted", maxLines: 2, wrap: true })
+          ? T(info.detail, {
+              tw: "text-[11px] text-textMuted",
+              maxLines: 2,
+              wrap: true,
+              tooltip: info.detail,
+            })
           : null,
       ),
       retryable.length
-        ? h("Button", {
-            key: "retry-upload",
-            text: tr("重试", "Retry"),
-            onClick: () => retryUpload(),
+        ? toolButton("retry-upload", "refresh", tr("重试上传", "Retry upload"), retryUpload, {
+            active: true,
+            compact,
+            size: 15,
           })
         : null,
       job.records.length === 1 && store.support.share
@@ -127,35 +152,33 @@ export function uploadResultCard(compact: boolean): VNode {
             "share",
             tr("系统分享", "Share"),
             () => shareNative(job.records[0]!.url, job.records[0]!.title),
-            { size: 14 },
+            { compact },
           )
         : null,
       job.records.length
         ? toolButton("copy-batch", "copy", tr("再次复制", "Copy again"), () => copyBatchRecords(), {
-            size: 14,
+            compact,
           })
         : null,
-      toolButton("dismiss-batch", "close", tr("关闭", "Close"), dismissBatch, { size: 14 }),
+      toolButton("dismiss-batch", "close", tr("关闭", "Close"), dismissBatch, { compact }),
     ),
     failed.length > 0 && (failed.length > 1 || job.records.length > 0)
       ? h(
-          "Column",
-          { tw: "gap-1 pl-6" },
-          ...failed
-            .slice(0, 3)
-            .map((item) =>
-              h(
-                "Column",
-                { key: `fail-${item.id}` },
-                T(item.name, { tw: "text-[11.5px] truncate" }),
-                T(
-                  item.retryable
-                    ? item.error || tr("上传失败", "Upload failed")
-                    : tr("请重新选择文件后重试", "Select the file again to retry"),
-                  { tw: "text-[11px] text-danger", wrap: true },
-                ),
+          "Scroll",
+          { tw: "gap-1 pl-6 min-h-0", maxHeight: compact ? 32 : 104, shrink: 1 },
+          ...failed.map((item) =>
+            h(
+              "Column",
+              { key: `fail-${item.id}` },
+              T(item.name, { tw: "text-[11.5px] truncate" }),
+              T(
+                item.retryable
+                  ? item.error || tr("上传失败", "Upload failed")
+                  : tr("请重新选择文件后重试", "Select the file again to retry"),
+                { tw: "text-[11px] text-danger", wrap: true },
               ),
             ),
+          ),
         )
       : null,
   );

@@ -3,8 +3,12 @@ import {
   SEE_SVG,
   SITE_URL,
   brand,
+  muted,
   brandBar,
   brandButtonBg,
+  brandButtonInk,
+  card,
+  rule,
   brandFill,
   brandTint,
   type IconName,
@@ -47,7 +51,7 @@ import {
   setRange,
   store,
   togglePin,
-  togglePrivateUpload,
+  setPrivateUpload,
   tr,
 } from "../state/store.ts";
 import {
@@ -61,6 +65,7 @@ import {
 import {
   Icon,
   T,
+  actionButton,
   configView,
   formatFullLabel,
   formatShortLabel,
@@ -91,7 +96,7 @@ function header(): VNode {
     { key: "header", tw: "shrink-0" },
     h(
       "Row",
-      { tw: "items-center gap-1.5 pl-4 pr-2.5 pt-3 pb-2" },
+      { tw: "items-center gap-1.5 pl-4 pr-2.5 pt-2.5 pb-2" },
       svgIcon(SEE_SVG, 16, brand()),
       T(store.customDomain || "S.EE", { tw: "text-[15px] font-semibold truncate flex-1 min-w-0" }),
       store.support.capture
@@ -125,7 +130,6 @@ function header(): VNode {
         : null,
       toolButton("open-site", "external", tr("打开 S.EE", "Open S.EE"), () => openUrl(SITE_URL)),
     ),
-    h("Divider"),
   );
 }
 
@@ -138,7 +142,13 @@ function quickShareBar(): VNode {
   const disabled = busy || (!kind && !done);
   const priv = isPrivateUpload();
 
-  const actionIcon: IconName = done?.copied ? "check" : kind === "text" ? "text" : "link";
+  const actionIcon: IconName = done
+    ? done.copied
+      ? "check"
+      : "copy"
+    : kind === "text"
+      ? "text"
+      : "link";
   const actionTip = done?.copied
     ? tr("已复制", "Copied")
     : done
@@ -152,73 +162,93 @@ function quickShareBar(): VNode {
 
   return h(
     "Column",
-    { key: "quick-share", tw: "px-3 pt-2.5 pb-1 gap-1.5 shrink-0" },
+    {
+      key: "quick-share",
+      tw: "mx-4 mb-1 gap-2 shrink-0 rounded-xl",
+      padding: 10,
+      borderWidth: 1,
+      borderColor: store.dropHover ? brand() : rule(),
+      background: store.dropHover ? brandTint() : card(),
+    },
+    h("TextInputBase", {
+      key: "share-input",
+      height: 32,
+      fontSize: 14,
+      label: tr("网址或文本", "URL or text to share"),
+      placeholder: store.dropHover
+        ? priv
+          ? tr("松开即可私有上传到 S.EE…", "Release to upload privately to S.EE…")
+          : tr("松开即可通过 S.EE 分享…", "Release to share via S.EE…")
+        : priv
+          ? tr("粘贴网址、文本，或拖入私有文件…", "Paste URL, text, or drop private files…")
+          : tr("粘贴网址、文本，或拖入文件…", "Paste a URL, text, or drop files…"),
+      value: store.draft,
+      disabled: busy,
+      tw: "w-full min-w-0 px-1 rounded-md disabled:opacity-60",
+      focusRingColor: brand(),
+      caretColor: brand(),
+      selectionColor: brand() + "38",
+      placeholderColor: muted(),
+      autoFocus: true,
+      onChange: (value: string) => {
+        setDraft(value);
+        $metrix.invalidate();
+      },
+      onSubmit: () => submitComposer(),
+    }),
     h(
       "Row",
-      {
-        tw: "items-center gap-1.5 rounded-xl",
-        padding: 3,
-        borderWidth: 1,
-        borderColor: store.dropHover ? brand() : "#00000000",
-        ...(store.dropHover ? { background: "surfaceHover" } : {}),
-      },
-      h("TextInput", {
-        key: "share-input",
-        label: tr("网址或文本", "URL or text to share"),
-        placeholder: store.dropHover
-          ? priv
-            ? tr("松开即可私有上传到 S.EE…", "Release to upload privately to S.EE…")
-            : tr("松开即可通过 S.EE 分享…", "Release to share via S.EE…")
-          : priv
-            ? tr("粘贴网址、文本，或拖入私有文件…", "Paste URL, text, or drop private files…")
-            : tr("粘贴网址、文本，或拖入文件…", "Paste a URL, text, or drop files…"),
-        value: store.draft,
-        disabled: busy,
-        tw: "flex-1 min-w-0",
-        onChange: (value: string) => {
-          setDraft(value);
-          $metrix.invalidate();
-        },
-        onSubmit: () => submitComposer(),
-      }),
+      { tw: "items-center gap-2" },
       h(
-        "ButtonBase",
+        "ToggleBase",
         {
           key: "toggle-private",
-          width: 32,
+          value: priv,
+          focusRingColor: brand(),
+          paddingX: 8,
           height: 32,
           radius: 7,
           center: true,
           shrink: 0,
-          background: priv ? brandTint() : "surface",
-          borderWidth: 1,
-          borderColor: priv ? brand() : "border",
+          background: priv ? brandTint() : "#00000000",
           label: privateTip,
           tooltip: privateTip,
-          tw: "cursor-pointer hover:bg-surfaceHover active:opacity-80",
-          onClick: togglePrivateUpload,
+          tw: "cursor-pointer hover:bg-text/10 focus-visible:bg-text/15 active:opacity-80",
+          onChange: setPrivateUpload,
         },
-        Icon(priv ? "lock" : "unlock", 14, priv ? brand() : "textMuted"),
+        h(
+          "Row",
+          { gap: 6, alignItems: "center" },
+          Icon(priv ? "lock" : "unlock", 14, priv ? brand() : "textMuted"),
+          T(priv ? tr("文件私有", "Private files") : tr("文件公开", "Public files"), {
+            fontSize: 12,
+            textColor: priv ? brand() : "textMuted",
+          }),
+        ),
       ),
+      h("Spacer"),
       h(
         "ButtonBase",
         {
           key: "share-submit",
+          focusRingColor: brand(),
           width: 32,
           height: 32,
           radius: 7,
           center: true,
           shrink: 0,
-          background: disabled && !busy ? "surface" : brandButtonBg(),
+          background: disabled && !busy ? brandBar() : brandButtonBg(),
           borderWidth: 1,
-          borderColor: disabled && !busy ? "border" : brandButtonBg(),
+          borderColor: disabled && !busy ? "#00000000" : brandButtonBg(),
           disabled,
           label: actionTip,
           tooltip: actionTip,
           tw: disabled ? "" : "cursor-pointer hover:opacity-90 active:opacity-80",
           ...(disabled ? {} : { onClick: () => submitComposer() }),
         },
-        busy ? spinIcon(15, "#ffffff") : Icon(actionIcon, 14, disabled ? "textMuted" : "#ffffff"),
+        busy
+          ? spinIcon(16, brandButtonInk())
+          : Icon(actionIcon, 16, disabled ? brand() : brandButtonInk()),
       ),
     ),
     state.kind === "idle" && state.error
@@ -235,6 +265,8 @@ function quickShareBar(): VNode {
           T(stripProtocol(done.url), {
             tw: "flex-1 min-w-0 font-mono text-[12px] truncate",
             tooltip: done.url,
+            dragData: { text: done.url },
+            truncateMiddle: true,
           }),
           toolButton("res-copy", "copy", tr("复制", "Copy"), () => copyText(done.url), {
             size: 13,
@@ -297,47 +329,71 @@ function qrPreviewCard(): VNode | null {
   );
 }
 
-// === 3. Overview & compact 76px 14-day chart ===
-function rangeToggle(): VNode {
+// === 3. Overview & compact 64px 14-day chart ===
+function tabs<K extends string>(
+  key: string,
+  values: K[],
+  current: K,
+  label: (k: K) => string,
+  select: (k: K) => void,
+): VNode {
   return h(
-    "Row",
+    "SegmentedBase",
     {
-      key: "range",
-      tw: "items-center gap-0.5 shrink-0",
-      padding: 2,
-      radius: 7,
-      background: "surface",
-      borderWidth: 1,
-      borderColor: "border",
+      key,
+      value: values.indexOf(current),
+      label: key === "range" ? tr("统计时段", "Time range") : tr("分享列表", "Shares"),
+      onChange: (index: number) => select(values[index]!),
     },
-    ...RANGES.map((value) => {
-      const active = store.range === value;
-      return h(
-        "ButtonBase",
-        {
-          key: `range-${value}`,
-          height: 20,
-          paddingX: 8,
-          radius: 5,
-          center: true,
-          label: rangeLabel(value),
-          ...(active ? { background: brandBar() } : {}),
-          tw: active ? "cursor-pointer" : "cursor-pointer hover:bg-surfaceHover active:opacity-80",
-          onClick: () => setRange(value),
-        },
-        T(rangeLabel(value), {
-          fontSize: 11,
-          fontWeight: active ? 600 : 500,
-          textColor: active ? brand() : "textMuted",
-        }),
-      );
-    }),
+    h(
+      "Part",
+      {
+        name: "track",
+        tw: "items-center gap-0.5 shrink-0",
+        padding: 2,
+        radius: 7,
+        background: card(),
+        borderWidth: 1,
+        borderColor: rule(),
+      },
+      values.map((value, index) => {
+        const active = current === value;
+        return h(
+          "Part",
+          {
+            name: "segment",
+            index,
+            height: 24,
+            paddingX: 8,
+            radius: 5,
+            label: label(value),
+            focusRingColor: brand(),
+            focusRingOffset: 0,
+            ...(active ? { background: brandBar() } : {}),
+            tw: active
+              ? "cursor-pointer hover:opacity-85 active:opacity-70"
+              : "cursor-pointer hover:bg-text/10 active:opacity-80",
+          },
+          T(label(value), {
+            fontSize: 11,
+            fontWeight: 500,
+            textColor: active ? brand() : muted(),
+          }),
+        );
+      }),
+    ),
   );
 }
 
 function overviewSection(): VNode {
   const { usage, links } = store.account;
   const cells = buildMetrics(usage, links, store.range, store.lang);
+  const visits = cells.find((cell) => cell.key === "visits");
+  if (visits && store.account.listErrors.links) {
+    visits.value = "—";
+    visits.sub = tr("刷新重试", "Retry refresh");
+  }
+  if (!usage && store.account.error) return h("Spacer", { height: 0 });
   return h(
     "Column",
     { key: "overview", tw: "gap-2" },
@@ -345,7 +401,7 @@ function overviewSection(): VNode {
       "Row",
       { tw: "items-center gap-2" },
       T(tr("概览", "Overview"), { tw: "flex-1 text-[11.5px] font-medium text-textMuted" }),
-      rangeToggle(),
+      tabs("range", RANGES, store.range, rangeLabel, setRange),
     ),
     h(
       "Grid",
@@ -355,12 +411,17 @@ function overviewSection(): VNode {
             h(
               "Column",
               { key: cell.key, tw: "gap-0.5 min-w-0" },
-              T(cell.label, { tw: "text-[11px] text-textMuted truncate" }),
+              T(cell.label, { textColor: muted(), tw: "text-[11px] text-textMuted truncate" }),
               T(cell.value, {
-                tw: `text-[17px] font-semibold tabular-nums truncate ${cell.tone ? toneText(cell.tone) : ""}`,
+                ...(cell.key === "shares" ? { textColor: brand() } : {}),
+                tw: `text-[18px] font-semibold tabular-nums truncate ${cell.tone ? toneText(cell.tone) : ""}`,
                 letterSpacing: -0.2,
               }),
-              T(cell.sub || " ", { tw: "text-[10.5px] text-textMuted tabular-nums truncate" }),
+              T(cell.sub || " ", {
+                tooltip: cell.sub,
+                textColor: muted(),
+                tw: "text-[10.5px] text-textMuted tabular-nums truncate",
+              }),
             ),
           )
         : [0, 1, 2].map((idx) =>
@@ -378,6 +439,7 @@ function overviewSection(): VNode {
 
 function activityChartSection(): VNode | null {
   const { usage, links, texts, files } = store.account;
+  if (store.account.error || Object.values(store.account.listErrors).some(Boolean)) return null;
   const activity = buildDailyActivity(links, texts, files, 14);
   if (!usage && !activity.total) {
     return h(
@@ -391,7 +453,7 @@ function activityChartSection(): VNode | null {
           tw: "flex-1 text-[11.5px] font-medium text-textMuted",
         }),
       ),
-      h("Box", { key: "chart-sk", height: 76, radius: 8, background: "surfaceHover" }),
+      h("Box", { key: "chart-sk", height: 64, radius: 8, background: "surfaceHover" }),
     );
   }
   if (!activity.total) return null;
@@ -422,7 +484,7 @@ function activityChartSection(): VNode | null {
       xDomain: [firstMs - halfDayMs, lastMs + halfDayMs],
       yDomain: [0, yMax],
       yTicks: 3,
-      height: 76,
+      height: 64,
       fillWidth: true,
       minWidth: 0,
       appear: false,
@@ -450,6 +512,7 @@ function topLinkRow(item: ShareItem, maxVisits: number): VNode {
     "ButtonBase",
     {
       key: item.id,
+      focusRingColor: brand(),
       height: 28,
       fillWidth: true,
       radius: 6,
@@ -458,7 +521,7 @@ function topLinkRow(item: ShareItem, maxVisits: number): VNode {
       onClick: () => copyShare(item),
       contextMenu: shareContextMenu(item),
       dragData: { text: formatShare(store.copyFormat, item) },
-      tw: "cursor-pointer hover:bg-surfaceHover active:opacity-80",
+      tw: "cursor-pointer hover:bg-text/10 focus-visible:bg-text/15 active:opacity-80",
     },
     h(
       "Box",
@@ -466,12 +529,13 @@ function topLinkRow(item: ShareItem, maxVisits: number): VNode {
       sharePct > 0
         ? h("Box", {
             absolute: true,
-            top: 0,
+            height: 2,
             bottom: 0,
             left: 0,
             widthPercent: sharePct,
-            radius: 6,
-            background: brandBar(),
+            radius: 1,
+            background: brand(),
+            opacity: 0.55,
           })
         : null,
       h(
@@ -496,13 +560,15 @@ function sharesSection(): VNode {
     `Copy format: ${formatFullLabel(store.copyFormat)} (click to cycle)`,
   );
 
+  const limit = store.listExpanded ? 25 : 3;
+  const count = store.listTab === "top" ? ranked.length : shares.length;
   const listBody =
     store.listTab === "top"
       ? h(
           "Column",
           { key: "top-list", tw: "px-4 gap-1.5" },
           ...(ranked.length
-            ? ranked.map((item) => topLinkRow(item, maxVisits))
+            ? ranked.slice(0, limit).map((item) => topLinkRow(item, maxVisits))
             : isRefreshing() && !updatedAt
               ? [0, 1, 2].map((i) =>
                   h(
@@ -521,7 +587,7 @@ function sharesSection(): VNode {
           "Column",
           { key: "recent-list", tw: "px-2 gap-0.5" },
           ...(shares.length
-            ? shares.slice(0, 25).map((item) => shareListRow(item, false))
+            ? shares.slice(0, limit).map((item) => shareListRow(item, false))
             : [
                 T(
                   isRefreshing()
@@ -541,30 +607,36 @@ function sharesSection(): VNode {
     h(
       "Row",
       { tw: "items-center gap-2 px-4" },
-      h("Segmented", {
-        key: "list-tab",
-        items: LIST_TABS.map((value) => ({ label: tabLabel(value), value })),
-        value: store.listTab,
-        label: tr("列表视图", "List view"),
-        onChange: (value: ListTab) => setListTab(value),
-      }),
-      hasListErrors ? Icon("warning", 13, "warning") : null,
+      tabs("list-tab", LIST_TABS, store.listTab, tabLabel, setListTab),
+
       h("Spacer"),
+      count > 3
+        ? toolButton(
+            "list-expand",
+            store.listExpanded ? "collapse" : "expand",
+            store.listExpanded ? tr("收起列表", "Collapse list") : tr("展开列表", "Expand list"),
+            () => {
+              store.listExpanded = !store.listExpanded;
+              $metrix.invalidate();
+            },
+          )
+        : null,
       h(
         "ButtonBase",
         {
           key: "copy-format",
-          height: 24,
+          focusRingColor: brand(),
+          height: 28,
           paddingX: 8,
           radius: 6,
           center: true,
           shrink: 0,
-          background: "surface",
+          background: card(),
           borderWidth: 1,
-          borderColor: "border",
+          borderColor: rule(),
           label: formatTip,
           tooltip: formatTip,
-          tw: "cursor-pointer hover:bg-surfaceHover active:opacity-80",
+          tw: "cursor-pointer hover:bg-text/10 focus-visible:bg-text/15 active:opacity-80",
           onClick: cycleCopyFormat,
         },
         h(
@@ -575,6 +647,12 @@ function sharesSection(): VNode {
         ),
       ),
     ),
+    hasListErrors
+      ? T(tr("部分记录未更新，请刷新重试", "Some records are unavailable. Refresh to retry."), {
+          tw: "px-4 text-[11px] text-warning",
+          wrap: true,
+        })
+      : null,
     listBody,
   );
 }
@@ -594,6 +672,53 @@ function dropProps(): Record<string, unknown> {
     onDrop: (e: { paths?: string[] }) => void dropFiles(e.paths ?? []),
     ...hover,
   };
+}
+
+function deleteDialog(target: ShareItem): VNode {
+  const title = tr(`永久删除“${target.title}”？`, `Delete “${target.title}”?`);
+  const cancel = () => setConfirmDelete(null);
+  const remove = () => {
+    if (store.confirmDelete !== target) return;
+    cancel();
+    return deleteShare(target);
+  };
+  return h(
+    "DialogBase",
+    {
+      key: "confirm-dialog",
+      open: true,
+      onOpenChange: (open: boolean) => {
+        if (!open) cancel();
+      },
+    },
+    h("Part", { name: "backdrop", background: "#00000066" }),
+    h(
+      "Part",
+      {
+        name: "panel",
+        role: "alertDialog",
+        label: title,
+        background: card(),
+        borderColor: rule(),
+        borderWidth: 1,
+        tw: "w-[320px] p-4 gap-2 rounded-xl shadow-lg",
+      },
+      T(title, { tw: "text-[15px] font-semibold", wrap: true, maxLines: 2, tooltip: title }),
+      T(
+        tr(
+          "该记录将从 S.EE 永久删除，已分享的链接会立即失效。",
+          "This item will be permanently removed from S.EE and its share link will stop working.",
+        ),
+        { tw: "text-[12px] leading-snug", textColor: muted(), wrap: true },
+      ),
+      h(
+        "Row",
+        { tw: "pt-2 gap-2 justify-end" },
+        actionButton(tr("取消", "Cancel"), cancel, { autoFocus: true }),
+        actionButton(tr("删除", "Delete"), remove, { tone: "danger", icon: "trash" }),
+      ),
+    ),
+  );
 }
 
 export function shell(): VNode {
@@ -623,7 +748,7 @@ export function shell(): VNode {
 
   return h(
     "Column",
-    { tw: "size-full min-h-0", autoFocus: true, focusRing: false, shortcuts, ...dropProps() },
+    { tw: "size-full min-h-0", focusRing: false, shortcuts, ...dropProps() },
     header(),
     quickShareBar(),
     stage,
@@ -633,7 +758,7 @@ export function shell(): VNode {
       { key: "stats-scroll", tw: "flex-1 min-h-0" },
       h(
         "Column",
-        { tw: "pt-2 pb-4 gap-3.5" },
+        { tw: "pb-3 gap-2" },
         h(
           "Column",
           { tw: "px-4 gap-3.5" },
@@ -644,35 +769,29 @@ export function shell(): VNode {
                   key: "status-banner",
                   tw: "items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-surface",
                 },
-                Icon("alert", 14, banner.tone),
+                Icon("alert", 14, banner.tone === "danger" ? "#dc5056" : "#c28024"),
                 T(banner.text, {
-                  tw: `flex-1 min-w-0 text-[11.5px] ${banner.tone === "danger" ? "text-danger" : "text-warning"}`,
+                  tw: `flex-1 min-w-0 text-[11.5px] ${banner.tone === "danger" ? "text-[#dc5056]" : "text-[#c28024]"}`,
                   wrap: true,
                 }),
               )
             : null,
+        ),
+        sharesSection(),
+        h(
+          "Column",
+          {
+            tw: "mx-4 gap-3 p-3 rounded-xl",
+            background: card(),
+            borderWidth: 1,
+            borderColor: rule(),
+          },
           overviewSection(),
           activityChartSection(),
         ),
-        sharesSection(),
       ),
     ),
-    h("AlertDialog", {
-      key: "confirm-dialog",
-      open: Boolean(target),
-      title: target ? tr(`永久删除“${target.title}”？`, `Delete “${target.title}”?`) : "",
-      message: tr(
-        "该记录将从 S.EE 永久删除，已分享的链接会立即失效。",
-        "This item will be permanently removed from S.EE and its share link will stop working.",
-      ),
-      buttons: [tr("删除", "Delete"), tr("取消", "Cancel")],
-      onAction: (index: number) => {
-        const pending = store.confirmDelete;
-        setConfirmDelete(null);
-        if (index === 0 && pending) void deleteShare(pending);
-      },
-      onDismiss: () => setConfirmDelete(null),
-    }),
+    target ? deleteDialog(target) : null,
     h("Toast", {
       key: "toast",
       open: Boolean(store.toast),

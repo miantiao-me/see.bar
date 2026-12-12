@@ -638,6 +638,7 @@ var store = {
 		const saved = readStored(RANGE_KEY, "today");
 		return saved === "today" || saved === "month" ? saved : "today";
 	})(),
+	listExpanded: false,
 	listTab: (() => {
 		const saved = readStored(TAB_KEY$1, "recent");
 		return saved === "recent" || saved === "top" ? saved : "recent";
@@ -732,9 +733,6 @@ function cycleCopyFormat() {
 function setPrivateUpload(value) {
 	store.privateOverride = value;
 	$metrix.invalidate();
-}
-function togglePrivateUpload() {
-	setPrivateUpload(!isPrivateUpload());
 }
 function setQrFor(url) {
 	store.qrFor = store.qrFor === url ? "" : url;
@@ -975,6 +973,7 @@ async function cacheLocalThumb(source, shareUrl) {
 var TAB_KEY = "see.tab";
 function setListTab(next) {
 	if (store.listTab === next) return;
+	store.listExpanded = false;
 	store.listTab = next;
 	writeStored(TAB_KEY, next);
 	if (next === "recent") scheduleThumbEnrich();
@@ -999,6 +998,7 @@ function setToken(value) {
 	store.draftRevision++;
 	store.clipboardEpoch++;
 	store.token = value;
+	store.listExpanded = false;
 	store.account = emptyAccount();
 	store.composer = {
 		kind: "idle",
@@ -1871,7 +1871,6 @@ var BRAND_LIGHT_BAR = "#0478571f";
 var BRAND_DARK = "#34d399";
 var BRAND_DARK_TINT = "#34d39926";
 var BRAND_CHART_DARK = "#00bb7f";
-var BRAND_BTN_DARK = "#059669";
 var darkQuery;
 function prefersDark() {
 	if (darkQuery === void 0) {
@@ -1885,9 +1884,18 @@ var brand = () => prefersDark() ? BRAND_DARK : BRAND_LIGHT;
 var brandTint = () => prefersDark() ? BRAND_DARK_TINT : BRAND_LIGHT_TINT;
 var brandBar = () => prefersDark() ? BRAND_DARK_TINT : BRAND_LIGHT_BAR;
 var brandFill = () => prefersDark() ? BRAND_CHART_DARK : BRAND_LIGHT;
-var brandButtonBg = () => prefersDark() ? BRAND_BTN_DARK : BRAND_LIGHT;
+var brandButtonBg = brand;
+var brandButtonInk = () => prefersDark() ? "#052e24" : "#ffffff";
+var muted = () => prefersDark() ? "#adbfba" : "#53665e";
+var paper = () => prefersDark() ? "#101816" : "#f4f8f7";
+var card = () => prefersDark() ? "#192421" : "#ffffff";
+var rule = () => prefersDark() ? "#31423c" : "#d8e4df";
 var ICON_NAMES = {
+	expand: "ri:expand-up-down-line",
+	collapse: "ri:contract-up-down-line",
 	refresh: "ri:refresh-line",
+	settings: "ri:settings-3-line",
+	trash: "ri:delete-bin-line",
 	external: "ri:external-link-line",
 	upload: "ri:upload-cloud-2-line",
 	link: "ri:link",
@@ -1988,7 +1996,9 @@ var TONE_TEXT = {
 	success: "text-success",
 	warning: "text-warning",
 	danger: "text-danger",
-	accent: "text-accent",
+	get accent() {
+		return `text-[${brand()}]`;
+	},
 	muted: "text-textMuted"
 };
 function toneText(tone) {
@@ -2011,7 +2021,9 @@ function shareIconName(share) {
 }
 function toolButton(key, name, tooltip, onClick, options = {}) {
 	const iconSize = options.size ?? 14;
-	const box = options.box ?? 26;
+	const box = options.box ?? 28;
+	const accent = options.compact ? BRAND_DARK : brand();
+	const ink = options.compact ? "#ffffffcc" : muted();
 	return h("ButtonBase", {
 		key,
 		width: box,
@@ -2020,9 +2032,10 @@ function toolButton(key, name, tooltip, onClick, options = {}) {
 		label: tooltip,
 		tooltip,
 		disabled: options.disabled ?? false,
-		tw: `rounded-lg shrink-0 focus-visible:bg-surfacePressed ${options.disabled ? "opacity-35" : options.active ? "cursor-pointer bg-surfaceHover hover:bg-surfacePressed" : "cursor-pointer hover:bg-surfaceHover active:bg-surfacePressed"}`,
+		focusRingColor: accent,
+		tw: `rounded-lg shrink-0 ${options.disabled ? "opacity-35" : options.active ? `cursor-pointer bg-[${accent}]/15 hover:bg-[${accent}]/25 active:opacity-75` : "cursor-pointer hover:bg-text/10 active:bg-text/15"}`,
 		...options.disabled ? {} : { onClick }
-	}, options.spin ? spinIcon(iconSize) : Icon(name, iconSize, options.active ? brand() : "textMuted"));
+	}, options.spin ? spinIcon(iconSize, ink) : Icon(name, iconSize, options.active ? accent : ink));
 }
 function shareContextMenu(share) {
 	const items = [
@@ -2070,67 +2083,106 @@ function shareAvatar(share, size, darkSurface = false) {
 		width: size,
 		height: size,
 		radius: 7,
-		background: darkSurface ? "#ffffff14" : "surface",
+		background: darkSurface ? "#ffffff14" : brandBar(),
 		borderWidth: 1,
-		borderColor: darkSurface ? "#ffffff1a" : "border",
+		borderColor: darkSurface ? "#ffffff1a" : "#00000000",
 		center: true,
 		shrink: 0
-	}, Icon(shareIconName(share), Math.round(size * .54), darkSurface ? "#ffffffb3" : "textMuted"));
+	}, Icon(shareIconName(share), Math.round(size * .54), darkSurface ? "#ffffffb3" : brand()));
 }
 function shareListRow(share, compact) {
 	const drag = formatShare(store.copyFormat, share);
 	const subParts = [share.meta, share.createdAt ? ago(share.createdAt, store.lang) : ""].filter(Boolean);
 	const primaryText = compact ? { textColor: "#ffffff" } : {};
-	const mutedText = compact ? { textColor: "#ffffff8c" } : {};
+	const mutedText = { textColor: compact ? "#ffffffaa" : muted() };
 	return h("ButtonBase", {
 		key: share.id,
 		height: compact ? 42 : 46,
 		fillWidth: true,
 		radius: 9,
 		paddingX: compact ? 6 : 8,
+		focusRingColor: compact ? BRAND_DARK : brand(),
 		label: share.title,
 		tooltip: `${share.url}\n${tr("点击复制 · 右键更多操作", "Click to copy · Right-click for actions")}`,
 		onClick: () => copyShare(share),
 		contextMenu: shareContextMenu(share),
 		dragData: { text: drag },
-		tw: compact ? "cursor-pointer hover:bg-[#ffffff14] active:opacity-80" : "cursor-pointer hover:bg-surfaceHover active:opacity-80"
+		tw: compact ? "cursor-pointer hover:bg-[#ffffff14] active:opacity-80" : "cursor-pointer hover:bg-text/10 focus-visible:bg-text/15 active:opacity-80"
 	}, h("Row", { tw: "items-center gap-2.5 size-full min-w-0" }, shareAvatar(share, compact ? 26 : 30, compact), h("Column", { tw: "flex-1 min-w-0 gap-0.5" }, T(share.title || share.subtitle, {
 		tw: "text-[12.5px] font-medium truncate",
 		...primaryText
 	}), T(share.subtitle, {
 		tw: "text-[11px] text-textMuted font-mono truncate",
 		...mutedText
-	})), h("Column", { tw: "items-end gap-0.5 shrink-0" }, T(subParts[0] ?? " ", {
-		tw: "text-[11px] text-textMuted tabular-nums",
+	})), h("Column", { tw: "items-end gap-0.5 shrink-0 max-w-[96px]" }, T(subParts[0] ?? " ", {
+		tw: "text-[11px] text-textMuted tabular-nums truncate",
 		...mutedText
 	}), T(subParts[1] ?? " ", {
-		tw: "text-[10.5px] text-textMuted tabular-nums",
+		tw: "text-[10.5px] text-textMuted tabular-nums truncate",
 		...mutedText
 	}))));
 }
-function configView() {
-	return h("Column", { tw: "flex-1 size-full min-h-0 items-center justify-center gap-2 px-8 py-6" }, Icon("share", 24, "textMuted"), T(tr("连接 S.EE", "Connect to S.EE"), { tw: "text-[14px] font-semibold text-center" }), T(tr("在 S.EE 创建 API 令牌并填入设置，即可查看统计并通过菜单栏、刘海屏或右键分享。", "Create an API token in S.EE and add it in settings to view stats and share from the menu bar, notch, or right-click."), { tw: "text-[12px] text-textMuted text-center leading-snug" }), h("Button", {
-		text: tr("打开 S.EE 控制台", "Open S.EE console"),
-		onClick: () => openUrl(SITE_URL),
-		tw: "mt-2"
+function actionButton(label, onClick, options = {}) {
+	const accent = options.compact ? BRAND_DARK : brandButtonBg();
+	const primaryInk = options.compact ? "#052e24" : brandButtonInk();
+	const secondaryInk = options.compact ? "#ffffff" : muted();
+	const ink = options.tone === "danger" ? "#ffffff" : options.tone === "primary" ? primaryInk : secondaryInk;
+	const background = options.tone === "danger" ? "#b42335" : options.tone === "primary" ? accent : "transparent";
+	return h("ButtonBase", {
+		label,
+		onClick,
+		...options.autoFocus ? { autoFocus: true } : {},
+		focusRingColor: accent,
+		background,
+		borderWidth: 1,
+		borderColor: options.tone ? "transparent" : options.compact ? "#ffffff40" : rule(),
+		tw: "flex-row items-center justify-center gap-1.5 h-8 px-3 rounded-lg cursor-pointer hover:opacity-85 active:opacity-70"
+	}, options.icon ? Icon(options.icon, 14, ink) : null, T(label, {
+		textColor: ink,
+		tw: "text-[12px] font-semibold"
+	}));
+}
+function configView(compact = false) {
+	return h("Column", { tw: "flex-1 size-full min-h-0 items-center justify-center gap-2 px-8 py-6" }, Icon("share", 24, compact ? BRAND_DARK : brand()), T(tr("连接 S.EE", "Connect to S.EE"), { tw: "text-[14px] font-semibold text-center" }), T(tr("在 S.EE 创建 API 令牌并填入设置，即可查看统计并通过菜单栏、刘海屏或右键分享。", "Create an API token in S.EE and add it in settings to view stats and share from the menu bar, notch, or right-click."), { tw: "text-[12px] text-textMuted text-center leading-snug" }), $metrix.settings ? actionButton(tr("打开设置", "Open Settings"), () => $metrix.settings?.open({ section: "inputs" }), {
+		icon: "settings",
+		tone: "primary",
+		compact
+	}) : null, actionButton(tr("打开 S.EE 控制台", "Open S.EE console"), () => openUrl(SITE_URL), {
+		icon: "external",
+		tone: $metrix.settings ? void 0 : "primary",
+		compact
 	}));
 }
 function panelFrame(child) {
-	return h("Column", {
+	return h("Themed", {
+		theme: prefersDark() ? "vantablack" : "white",
 		preferredWidth: 360,
-		preferredHeight: 560,
-		safeArea: true,
+		preferredHeight: store.token ? 560 : 264,
+		background: paper(),
 		tw: "size-full min-w-0 min-h-0 text-text"
-	}, child);
+	}, h("Column", {
+		safeArea: true,
+		tw: "size-full min-w-0 min-h-0"
+	}, child));
 }
 // src/ui/upload-card.ts
-function queueRow(item) {
+function uploadStyle(compact) {
+	return {
+		tw: "gap-2 p-3 rounded-xl shrink-0",
+		background: compact ? "#ffffff12" : card(),
+		borderWidth: 1,
+		borderColor: compact ? "#ffffff20" : rule(),
+		...compact ? { height: 92 } : {}
+	};
+}
+function queueRow(item, accent) {
 	const right = item.status === "queued" ? T(bytes(item.size), { tw: "text-[11px] text-textMuted shrink-0 tabular-nums" }) : item.status === "uploading" ? h("Progress", {
 		value: item.size > 0 ? item.sent / item.size : -1,
 		width: 52,
-		color: brand(),
+		textColor: accent,
+		label: item.name,
 		shrink: 0
-	}) : item.status === "done" ? Icon("checkCircle", 14, brand()) : Icon("alert", 14, "danger");
+	}) : item.status === "done" ? Icon("checkCircle", 14, accent) : Icon("alert", 14, "danger");
 	return h("Row", {
 		key: `q-${item.id}`,
 		tw: "items-center gap-2 h-[22px] min-w-0",
@@ -2139,37 +2191,49 @@ function queueRow(item) {
 }
 function uploadProgressCard(compact) {
 	const job = store.batch;
+	const accent = compact ? BRAND_DARK : brand();
 	const handledCount = job.items.filter((i) => i.status === "done" || i.status === "failed").length;
 	const heading = job.items.length ? tr(`正在上传 ${Math.min(job.items.length, handledCount + 1)}/${job.items.length}`, `Uploading ${Math.min(job.items.length, handledCount + 1)} of ${job.items.length}`) : tr("正在准备…", "Preparing…");
 	return h("Column", {
 		key: "upload-progress",
-		tw: "gap-2 p-3 rounded-xl bg-surface shrink-0",
-		...compact ? { height: 92 } : { maxHeight: 152 }
-	}, h("Row", { tw: "items-center gap-2.5 shrink-0" }, svgIcon(progressRingSvg(uploadProgress()), 20, brand()), h("Column", { tw: "flex-1 min-w-0 gap-0.5" }, T(heading, { tw: "text-[12.5px] font-semibold truncate tabular-nums" }), T(job.items.length ? `${bytes(uploadSentBytes())} / ${bytes(job.total)}` : " ", { tw: "text-[11px] text-textMuted tabular-nums" })), h("Button", {
-		key: "cancel-upload",
-		text: tr("取消", "Cancel"),
-		onClick: cancelUpload
-	})), job.items.length ? h("Scroll", { tw: "flex-1 min-h-0" }, h("Column", { tw: "gap-0.5" }, ...job.items.map(queueRow))) : null);
+		...uploadStyle(compact),
+		maxHeight: 152
+	}, h("Row", { tw: "items-center gap-2.5 shrink-0" }, svgIcon(progressRingSvg(uploadProgress()), 20, accent), h("Column", { tw: "flex-1 min-w-0 gap-0.5" }, T(heading, { tw: "text-[12.5px] font-semibold truncate tabular-nums" }), T(job.items.length ? `${bytes(uploadSentBytes())} / ${bytes(job.total)}` : " ", { tw: "text-[11px] text-textMuted tabular-nums" })), toolButton("cancel-upload", "closeCircle", tr("取消上传", "Cancel upload"), cancelUpload, {
+		compact,
+		size: 16,
+		disabled: job.controller.signal.aborted
+	})), job.items.length ? h("Scroll", {
+		tw: "min-h-0",
+		height: compact ? 22 : Math.min(job.items.length, 3) * 24 - 2
+	}, h("Column", { tw: "gap-0.5" }, ...job.items.map((item) => queueRow(item, accent)))) : null);
 }
 function uploadResultCard(compact) {
 	const job = store.batch;
+	const accent = compact ? BRAND_DARK : brand();
 	const info = batchSummary(job);
 	const failed = job.items.filter((i) => i.status === "failed");
 	const retryable = retryableUploadItems();
-	const iconColor = info.tone === "success" ? brand() : info.tone === "muted" ? "textMuted" : info.tone;
+	const iconColor = info.tone === "success" ? accent : info.tone === "muted" ? "textMuted" : info.tone;
 	return h("Column", {
 		key: "upload-result",
-		tw: "gap-2 p-3 rounded-xl bg-surface shrink-0",
-		...compact ? { height: 92 } : {}
-	}, h("Row", { tw: "items-center gap-2 shrink-0" }, Icon(info.icon, 16, iconColor), h("Column", { tw: "flex-1 min-w-0 gap-0.5" }, T(info.title, { tw: "text-[12.5px] font-semibold truncate" }), info.detail ? T(info.detail, {
+		...uploadStyle(compact)
+	}, h("Row", { tw: "items-center gap-2 shrink-0" }, Icon(info.icon, 16, iconColor), h("Column", { tw: "flex-1 min-w-0 gap-0.5" }, T(info.title, {
+		tw: "text-[12.5px] font-semibold truncate",
+		tooltip: info.title
+	}), info.detail ? T(info.detail, {
 		tw: "text-[11px] text-textMuted",
 		maxLines: 2,
-		wrap: true
-	}) : null), retryable.length ? h("Button", {
-		key: "retry-upload",
-		text: tr("重试", "Retry"),
-		onClick: () => retryUpload()
-	}) : null, job.records.length === 1 && store.support.share ? toolButton("share-batch", "share", tr("系统分享", "Share"), () => shareNative(job.records[0].url, job.records[0].title), { size: 14 }) : null, job.records.length ? toolButton("copy-batch", "copy", tr("再次复制", "Copy again"), () => copyBatchRecords(), { size: 14 }) : null, toolButton("dismiss-batch", "close", tr("关闭", "Close"), dismissBatch, { size: 14 })), failed.length > 0 && (failed.length > 1 || job.records.length > 0) ? h("Column", { tw: "gap-1 pl-6" }, ...failed.slice(0, 3).map((item) => h("Column", { key: `fail-${item.id}` }, T(item.name, { tw: "text-[11.5px] truncate" }), T(item.retryable ? item.error || tr("上传失败", "Upload failed") : tr("请重新选择文件后重试", "Select the file again to retry"), {
+		wrap: true,
+		tooltip: info.detail
+	}) : null), retryable.length ? toolButton("retry-upload", "refresh", tr("重试上传", "Retry upload"), retryUpload, {
+		active: true,
+		compact,
+		size: 15
+	}) : null, job.records.length === 1 && store.support.share ? toolButton("share-batch", "share", tr("系统分享", "Share"), () => shareNative(job.records[0].url, job.records[0].title), { compact }) : null, job.records.length ? toolButton("copy-batch", "copy", tr("再次复制", "Copy again"), () => copyBatchRecords(), { compact }) : null, toolButton("dismiss-batch", "close", tr("关闭", "Close"), dismissBatch, { compact })), failed.length > 0 && (failed.length > 1 || job.records.length > 0) ? h("Scroll", {
+		tw: "gap-1 pl-6 min-h-0",
+		maxHeight: compact ? 32 : 104,
+		shrink: 1
+	}, ...failed.map((item) => h("Column", { key: `fail-${item.id}` }, T(item.name, { tw: "text-[11.5px] truncate" }), T(item.retryable ? item.error || tr("上传失败", "Upload failed") : tr("请重新选择文件后重试", "Select the file again to retry"), {
 		tw: "text-[11px] text-danger",
 		wrap: true
 	})))) : null);
@@ -2179,6 +2243,7 @@ function notchPillButton(key, iconName, textLabel, onClick, disabled = false) {
 	return h("ButtonBase", {
 		key,
 		label: textLabel,
+		focusRingColor: BRAND_DARK,
 		grow: 1,
 		minWidth: 0,
 		height: 28,
@@ -2208,6 +2273,7 @@ function notchIdleStage() {
 		tw: "gap-2 w-full shrink-0"
 	}, h("ButtonBase", {
 		key: "notch-drop",
+		focusRingColor: BRAND_DARK,
 		label: tr("选择文件上传", "Choose files to upload"),
 		onClick: () => pickFiles(),
 		fillWidth: true,
@@ -2228,7 +2294,7 @@ function notchIdleStage() {
 	}), uploadActive()), store.support.capture ? notchPillButton("notch-capture", "crop", tr("截图", "Capture"), () => captureAndUpload(), uploadActive()) : null, notchPillButton("notch-pick", "upload", tr("选文件", "Files"), () => pickFiles(), uploadActive())));
 }
 function notchExpandedView() {
-	if (!store.token) return configView();
+	if (!store.token) return configView(true);
 	const stage = isUploading() ? uploadProgressCard(true) : batchNeedsAttention() ? uploadResultCard(true) : notchIdleStage();
 	const { links, texts, files } = store.account;
 	const latest = mergeRecentShares(links, texts, files, store.lang).slice(0, 3);
@@ -2286,10 +2352,10 @@ function header() {
 	return h("Column", {
 		key: "header",
 		tw: "shrink-0"
-	}, h("Row", { tw: "items-center gap-1.5 pl-4 pr-2.5 pt-3 pb-2" }, svgIcon(SEE_SVG, 16, brand()), T(store.customDomain || "S.EE", { tw: "text-[15px] font-semibold truncate flex-1 min-w-0" }), store.support.capture ? toolButton("capture", "crop", tr("截图并上传", "Capture and upload"), () => captureAndUpload(), { disabled: uploadActive() }) : null, toolButton("pick", "upload", tr("上传文件…", "Upload files…"), () => pickFiles(), { disabled: uploadActive() }), toolButton("refresh", "refresh", tr("刷新", "Refresh"), () => refresh(), {
+	}, h("Row", { tw: "items-center gap-1.5 pl-4 pr-2.5 pt-2.5 pb-2" }, svgIcon(SEE_SVG, 16, brand()), T(store.customDomain || "S.EE", { tw: "text-[15px] font-semibold truncate flex-1 min-w-0" }), store.support.capture ? toolButton("capture", "crop", tr("截图并上传", "Capture and upload"), () => captureAndUpload(), { disabled: uploadActive() }) : null, toolButton("pick", "upload", tr("上传文件…", "Upload files…"), () => pickFiles(), { disabled: uploadActive() }), toolButton("refresh", "refresh", tr("刷新", "Refresh"), () => refresh(), {
 		disabled: busy,
 		spin: busy
-	}), pinnable ? toolButton("pin", store.panelState.alwaysOnTop ? "pinFill" : "pin", store.panelState.alwaysOnTop ? tr("取消窗口置顶", "Unpin window") : tr("窗口置顶", "Keep window on top"), () => togglePin(), { active: Boolean(store.panelState.alwaysOnTop) }) : null, toolButton("open-site", "external", tr("打开 S.EE", "Open S.EE"), () => openUrl(SITE_URL))), h("Divider"));
+	}), pinnable ? toolButton("pin", store.panelState.alwaysOnTop ? "pinFill" : "pin", store.panelState.alwaysOnTop ? tr("取消窗口置顶", "Unpin window") : tr("窗口置顶", "Keep window on top"), () => togglePin(), { active: Boolean(store.panelState.alwaysOnTop) }) : null, toolButton("open-site", "external", tr("打开 S.EE", "Open S.EE"), () => openUrl(SITE_URL))));
 }
 function quickShareBar() {
 	const kind = draftKind();
@@ -2298,60 +2364,72 @@ function quickShareBar() {
 	const done = state.kind === "done" ? state : null;
 	const disabled = busy || !kind && !done;
 	const priv = isPrivateUpload();
-	const actionIcon = done?.copied ? "check" : kind === "text" ? "text" : "link";
+	const actionIcon = done ? done.copied ? "check" : "copy" : kind === "text" ? "text" : "link";
 	const actionTip = done?.copied ? tr("已复制", "Copied") : done ? tr("再次复制链接", "Copy link again") : kind === "text" ? tr("分享文本并复制", "Share text & copy") : tr("缩短并复制", "Shorten & copy");
 	const privateTip = priv ? tr("私有上传已开启（仅作用于文件上传）", "Private uploads on (files only)") : tr("私有上传已关闭（点击切换）", "Private uploads off (click to toggle)");
 	return h("Column", {
 		key: "quick-share",
-		tw: "px-3 pt-2.5 pb-1 gap-1.5 shrink-0"
-	}, h("Row", {
-		tw: "items-center gap-1.5 rounded-xl",
-		padding: 3,
+		tw: "mx-4 mb-1 gap-2 shrink-0 rounded-xl",
+		padding: 10,
 		borderWidth: 1,
-		borderColor: store.dropHover ? brand() : "#00000000",
-		...store.dropHover ? { background: "surfaceHover" } : {}
-	}, h("TextInput", {
+		borderColor: store.dropHover ? brand() : rule(),
+		background: store.dropHover ? brandTint() : card()
+	}, h("TextInputBase", {
 		key: "share-input",
+		height: 32,
+		fontSize: 14,
 		label: tr("网址或文本", "URL or text to share"),
 		placeholder: store.dropHover ? priv ? tr("松开即可私有上传到 S.EE…", "Release to upload privately to S.EE…") : tr("松开即可通过 S.EE 分享…", "Release to share via S.EE…") : priv ? tr("粘贴网址、文本，或拖入私有文件…", "Paste URL, text, or drop private files…") : tr("粘贴网址、文本，或拖入文件…", "Paste a URL, text, or drop files…"),
 		value: store.draft,
 		disabled: busy,
-		tw: "flex-1 min-w-0",
+		tw: "w-full min-w-0 px-1 rounded-md disabled:opacity-60",
+		focusRingColor: brand(),
+		caretColor: brand(),
+		selectionColor: brand() + "38",
+		placeholderColor: muted(),
+		autoFocus: true,
 		onChange: (value) => {
 			setDraft(value);
 			$metrix.invalidate();
 		},
 		onSubmit: () => submitComposer()
-	}), h("ButtonBase", {
+	}), h("Row", { tw: "items-center gap-2" }, h("ToggleBase", {
 		key: "toggle-private",
-		width: 32,
+		value: priv,
+		focusRingColor: brand(),
+		paddingX: 8,
 		height: 32,
 		radius: 7,
 		center: true,
 		shrink: 0,
-		background: priv ? brandTint() : "surface",
-		borderWidth: 1,
-		borderColor: priv ? brand() : "border",
+		background: priv ? brandTint() : "#00000000",
 		label: privateTip,
 		tooltip: privateTip,
-		tw: "cursor-pointer hover:bg-surfaceHover active:opacity-80",
-		onClick: togglePrivateUpload
-	}, Icon(priv ? "lock" : "unlock", 14, priv ? brand() : "textMuted")), h("ButtonBase", {
+		tw: "cursor-pointer hover:bg-text/10 focus-visible:bg-text/15 active:opacity-80",
+		onChange: setPrivateUpload
+	}, h("Row", {
+		gap: 6,
+		alignItems: "center"
+	}, Icon(priv ? "lock" : "unlock", 14, priv ? brand() : "textMuted"), T(priv ? tr("文件私有", "Private files") : tr("文件公开", "Public files"), {
+		fontSize: 12,
+		textColor: priv ? brand() : "textMuted"
+	}))), h("Spacer"), h("ButtonBase", {
 		key: "share-submit",
+		focusRingColor: brand(),
 		width: 32,
 		height: 32,
 		radius: 7,
 		center: true,
 		shrink: 0,
-		background: disabled && !busy ? "surface" : brandButtonBg(),
+		background: disabled && !busy ? brandBar() : brandButtonBg(),
 		borderWidth: 1,
-		borderColor: disabled && !busy ? "border" : brandButtonBg(),
+		borderColor: disabled && !busy ? "#00000000" : brandButtonBg(),
 		disabled,
 		label: actionTip,
 		tooltip: actionTip,
 		tw: disabled ? "" : "cursor-pointer hover:opacity-90 active:opacity-80",
 		...disabled ? {} : { onClick: () => submitComposer() }
-	}, busy ? spinIcon(15, "#ffffff") : Icon(actionIcon, 14, disabled ? "textMuted" : "#ffffff"))), state.kind === "idle" && state.error ? T(state.error, {
+	}, busy ? spinIcon(16, brandButtonInk()) : Icon(actionIcon, 16, disabled ? brand() : brandButtonInk()))), state.kind === "idle" && state.error ? T(state.error, {
 		tw: "px-1 text-[11px] text-danger",
 		wrap: true
 	}) : null, done ? h("Row", {
@@ -2359,7 +2437,9 @@ function quickShareBar() {
 		tw: "mx-1 items-center gap-1 px-2.5 py-1 rounded-lg bg-surface"
 	}, Icon("checkCircle", 14, brand()), T(stripProtocol(done.url), {
 		tw: "flex-1 min-w-0 font-mono text-[12px] truncate",
-		tooltip: done.url
+		tooltip: done.url,
+		dragData: { text: done.url },
+		truncateMiddle: true
 	}), toolButton("res-copy", "copy", tr("复制", "Copy"), () => copyText(done.url), {
 		size: 13,
 		box: 24
@@ -2391,41 +2471,53 @@ function qrPreviewCard() {
 		tw: "rounded-lg"
 	}));
 }
-function rangeToggle() {
-	return h("Row", {
-		key: "range",
+function tabs(key, values, current, label, select) {
+	return h("SegmentedBase", {
+		key,
+		value: values.indexOf(current),
+		label: key === "range" ? tr("统计时段", "Time range") : tr("分享列表", "Shares"),
+		onChange: (index) => select(values[index])
+	}, h("Part", {
+		name: "track",
 		tw: "items-center gap-0.5 shrink-0",
 		padding: 2,
 		radius: 7,
-		background: "surface",
+		background: card(),
 		borderWidth: 1,
-		borderColor: "border"
-	}, ...RANGES.map((value) => {
-		const active = store.range === value;
-		return h("ButtonBase", {
-			key: `range-${value}`,
-			height: 20,
+		borderColor: rule()
+	}, values.map((value, index) => {
+		const active = current === value;
+		return h("Part", {
+			name: "segment",
+			index,
+			height: 24,
 			paddingX: 8,
 			radius: 5,
-			center: true,
-			label: rangeLabel(value),
+			label: label(value),
+			focusRingColor: brand(),
+			focusRingOffset: 0,
 			...active ? { background: brandBar() } : {},
-			tw: active ? "cursor-pointer" : "cursor-pointer hover:bg-surfaceHover active:opacity-80",
-			onClick: () => setRange(value)
-		}, T(rangeLabel(value), {
+			tw: active ? "cursor-pointer hover:opacity-85 active:opacity-70" : "cursor-pointer hover:bg-text/10 active:opacity-80"
+		}, T(label(value), {
 			fontSize: 11,
-			fontWeight: active ? 600 : 500,
-			textColor: active ? brand() : "textMuted"
+			fontWeight: 500,
+			textColor: active ? brand() : muted()
 		}));
-	}));
+	})));
 }
 function overviewSection() {
 	const { usage, links } = store.account;
 	const cells = buildMetrics(usage, links, store.range, store.lang);
+	const visits = cells.find((cell) => cell.key === "visits");
+	if (visits && store.account.listErrors.links) {
+		visits.value = "—";
+		visits.sub = tr("刷新重试", "Retry refresh");
+	}
+	if (!usage && store.account.error) return h("Spacer", { height: 0 });
 	return h("Column", {
 		key: "overview",
 		tw: "gap-2"
-	}, h("Row", { tw: "items-center gap-2" }, T(tr("概览", "Overview"), { tw: "flex-1 text-[11.5px] font-medium text-textMuted" }), rangeToggle()), h("Grid", {
+	}, h("Row", { tw: "items-center gap-2" }, T(tr("概览", "Overview"), { tw: "flex-1 text-[11.5px] font-medium text-textMuted" }), tabs("range", RANGES, store.range, rangeLabel, setRange)), h("Grid", {
 		key: "metrics",
 		columns: 3,
 		fillWidth: true,
@@ -2434,10 +2526,18 @@ function overviewSection() {
 	}, ...usage ? cells.map((cell) => h("Column", {
 		key: cell.key,
 		tw: "gap-0.5 min-w-0"
-	}, T(cell.label, { tw: "text-[11px] text-textMuted truncate" }), T(cell.value, {
-		tw: `text-[17px] font-semibold tabular-nums truncate ${cell.tone ? toneText(cell.tone) : ""}`,
+	}, T(cell.label, {
+		textColor: muted(),
+		tw: "text-[11px] text-textMuted truncate"
+	}), T(cell.value, {
+		...cell.key === "shares" ? { textColor: brand() } : {},
+		tw: `text-[18px] font-semibold tabular-nums truncate ${cell.tone ? toneText(cell.tone) : ""}`,
 		letterSpacing: -.2
-	}), T(cell.sub || " ", { tw: "text-[10.5px] text-textMuted tabular-nums truncate" }))) : [
+	}), T(cell.sub || " ", {
+		tooltip: cell.sub,
+		textColor: muted(),
+		tw: "text-[10.5px] text-textMuted tabular-nums truncate"
+	}))) : [
 		0,
 		1,
 		2
@@ -2448,13 +2548,14 @@ function overviewSection() {
 }
 function activityChartSection() {
 	const { usage, links, texts, files } = store.account;
+	if (store.account.error || Object.values(store.account.listErrors).some(Boolean)) return null;
 	const activity = buildDailyActivity(links, texts, files, 14);
 	if (!usage && !activity.total) return h("Column", {
 		key: "activity-chart",
 		tw: "gap-1"
 	}, h("Row", { tw: "items-center gap-1.5" }, Icon("barChart", 13, "textMuted"), T(tr("近 14 天分享", "14-day shares"), { tw: "flex-1 text-[11.5px] font-medium text-textMuted" })), h("Box", {
 		key: "chart-sk",
-		height: 76,
+		height: 64,
 		radius: 8,
 		background: "surfaceHover"
 	}));
@@ -2473,7 +2574,7 @@ function activityChartSection() {
 		xDomain: [firstMs - halfDayMs, lastMs + halfDayMs],
 		yDomain: [0, yMax],
 		yTicks: 3,
-		height: 76,
+		height: 64,
 		fillWidth: true,
 		minWidth: 0,
 		appear: false,
@@ -2494,6 +2595,7 @@ function topLinkRow(item, maxVisits) {
 	const sharePct = Math.max(0, Math.min(100, (item.visits ?? 0) / maxVisits * 100));
 	return h("ButtonBase", {
 		key: item.id,
+		focusRingColor: brand(),
 		height: 28,
 		fillWidth: true,
 		radius: 6,
@@ -2502,18 +2604,19 @@ function topLinkRow(item, maxVisits) {
 		onClick: () => copyShare(item),
 		contextMenu: shareContextMenu(item),
 		dragData: { text: formatShare(store.copyFormat, item) },
-		tw: "cursor-pointer hover:bg-surfaceHover active:opacity-80"
+		tw: "cursor-pointer hover:bg-text/10 focus-visible:bg-text/15 active:opacity-80"
 	}, h("Box", {
 		fill: true,
 		height: 28
 	}, sharePct > 0 ? h("Box", {
 		absolute: true,
-		top: 0,
+		height: 2,
 		bottom: 0,
 		left: 0,
 		widthPercent: sharePct,
-		radius: 6,
-		background: brandBar()
+		radius: 1,
+		background: brand(),
+		opacity: .55
 	}) : null, h("Row", {
 		absolute: true,
 		top: 0,
@@ -2530,10 +2633,12 @@ function sharesSection() {
 	const maxVisits = Math.max(1, ranked[0]?.visits ?? 1);
 	const hasListErrors = Object.values(listErrors).some(Boolean);
 	const formatTip = tr(`复制格式：${formatFullLabel(store.copyFormat)}（点击切换 URL / Markdown / HTML）`, `Copy format: ${formatFullLabel(store.copyFormat)} (click to cycle)`);
+	const limit = store.listExpanded ? 25 : 3;
+	const count = store.listTab === "top" ? ranked.length : shares.length;
 	const listBody = store.listTab === "top" ? h("Column", {
 		key: "top-list",
 		tw: "px-4 gap-1.5"
-	}, ...ranked.length ? ranked.map((item) => topLinkRow(item, maxVisits)) : isRefreshing() && !updatedAt ? [
+	}, ...ranked.length ? ranked.slice(0, limit).map((item) => topLinkRow(item, maxVisits)) : isRefreshing() && !updatedAt ? [
 		0,
 		1,
 		2
@@ -2543,34 +2648,32 @@ function sharesSection() {
 	}, skeleton(180 - i * 32, 10))) : [T(tr("还没有短链访问数据", "No short links yet"), { tw: "py-4 text-[12px] text-textMuted text-center" })]) : h("Column", {
 		key: "recent-list",
 		tw: "px-2 gap-0.5"
-	}, ...shares.length ? shares.slice(0, 25).map((item) => shareListRow(item, false)) : [T(isRefreshing() ? tr("正在读取账户数据…", "Loading account data…") : tr("短链、文本与文件分享会显示在这里", "Short links, texts, and files appear here"), { tw: "py-4 px-2 text-[12px] text-textMuted text-center" })]);
+	}, ...shares.length ? shares.slice(0, limit).map((item) => shareListRow(item, false)) : [T(isRefreshing() ? tr("正在读取账户数据…", "Loading account data…") : tr("短链、文本与文件分享会显示在这里", "Short links, texts, and files appear here"), { tw: "py-4 px-2 text-[12px] text-textMuted text-center" })]);
 	return h("Column", {
 		key: "shares-section",
 		tw: "gap-2"
-	}, h("Row", { tw: "items-center gap-2 px-4" }, h("Segmented", {
-		key: "list-tab",
-		items: LIST_TABS.map((value) => ({
-			label: tabLabel(value),
-			value
-		})),
-		value: store.listTab,
-		label: tr("列表视图", "List view"),
-		onChange: (value) => setListTab(value)
-	}), hasListErrors ? Icon("warning", 13, "warning") : null, h("Spacer"), h("ButtonBase", {
+	}, h("Row", { tw: "items-center gap-2 px-4" }, tabs("list-tab", LIST_TABS, store.listTab, tabLabel, setListTab), h("Spacer"), count > 3 ? toolButton("list-expand", store.listExpanded ? "collapse" : "expand", store.listExpanded ? tr("收起列表", "Collapse list") : tr("展开列表", "Expand list"), () => {
+		store.listExpanded = !store.listExpanded;
+		$metrix.invalidate();
+	}) : null, h("ButtonBase", {
 		key: "copy-format",
-		height: 24,
+		focusRingColor: brand(),
+		height: 28,
 		paddingX: 8,
 		radius: 6,
 		center: true,
 		shrink: 0,
-		background: "surface",
+		background: card(),
 		borderWidth: 1,
-		borderColor: "border",
+		borderColor: rule(),
 		label: formatTip,
 		tooltip: formatTip,
-		tw: "cursor-pointer hover:bg-surfaceHover active:opacity-80",
+		tw: "cursor-pointer hover:bg-text/10 focus-visible:bg-text/15 active:opacity-80",
 		onClick: cycleCopyFormat
-	}, h("Row", { tw: "items-center gap-1" }, Icon("copy", 11, "textMuted"), T(formatShortLabel(store.copyFormat), { tw: "text-[11px] font-medium text-textMuted" })))), listBody);
+	}, h("Row", { tw: "items-center gap-1" }, Icon("copy", 11, "textMuted"), T(formatShortLabel(store.copyFormat), { tw: "text-[11px] font-medium text-textMuted" })))), hasListErrors ? T(tr("部分记录未更新，请刷新重试", "Some records are unavailable. Refresh to retry."), {
+		tw: "px-4 text-[11px] text-warning",
+		wrap: true
+	}) : null, listBody);
 }
 function dropProps() {
 	if (!store.token) return {};
@@ -2586,6 +2689,45 @@ function dropProps() {
 		...hover
 	};
 }
+function deleteDialog(target) {
+	const title = tr(`永久删除“${target.title}”？`, `Delete “${target.title}”?`);
+	const cancel = () => setConfirmDelete(null);
+	const remove = () => {
+		if (store.confirmDelete !== target) return;
+		cancel();
+		return deleteShare(target);
+	};
+	return h("DialogBase", {
+		key: "confirm-dialog",
+		open: true,
+		onOpenChange: (open) => {
+			if (!open) cancel();
+		}
+	}, h("Part", {
+		name: "backdrop",
+		background: "#00000066"
+	}), h("Part", {
+		name: "panel",
+		role: "alertDialog",
+		label: title,
+		background: card(),
+		borderColor: rule(),
+		borderWidth: 1,
+		tw: "w-[320px] p-4 gap-2 rounded-xl shadow-lg"
+	}, T(title, {
+		tw: "text-[15px] font-semibold",
+		wrap: true,
+		maxLines: 2,
+		tooltip: title
+	}), T(tr("该记录将从 S.EE 永久删除，已分享的链接会立即失效。", "This item will be permanently removed from S.EE and its share link will stop working."), {
+		tw: "text-[12px] leading-snug",
+		textColor: muted(),
+		wrap: true
+	}), h("Row", { tw: "pt-2 gap-2 justify-end" }, actionButton(tr("取消", "Cancel"), cancel, { autoFocus: true }), actionButton(tr("删除", "Delete"), remove, {
+		tone: "danger",
+		icon: "trash"
+	}))));
+}
 function shell() {
 	const banner = store.account.error ? {
 		text: store.account.error,
@@ -2598,7 +2740,6 @@ function shell() {
 	const target = store.confirmDelete;
 	return h("Column", {
 		tw: "size-full min-h-0",
-		autoFocus: true,
 		focusRing: false,
 		shortcuts: {
 			"CmdOrCtrl+R": () => refresh(),
@@ -2611,25 +2752,18 @@ function shell() {
 	}, header(), quickShareBar(), stage, qrPreviewCard(), h("Scroll", {
 		key: "stats-scroll",
 		tw: "flex-1 min-h-0"
-	}, h("Column", { tw: "pt-2 pb-4 gap-3.5" }, h("Column", { tw: "px-4 gap-3.5" }, banner ? h("Row", {
+	}, h("Column", { tw: "pb-3 gap-2" }, h("Column", { tw: "px-4 gap-3.5" }, banner ? h("Row", {
 		key: "status-banner",
 		tw: "items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-surface"
-	}, Icon("alert", 14, banner.tone), T(banner.text, {
-		tw: `flex-1 min-w-0 text-[11.5px] ${banner.tone === "danger" ? "text-danger" : "text-warning"}`,
+	}, Icon("alert", 14, banner.tone === "danger" ? "#dc5056" : "#c28024"), T(banner.text, {
+		tw: `flex-1 min-w-0 text-[11.5px] ${banner.tone === "danger" ? "text-[#dc5056]" : "text-[#c28024]"}`,
 		wrap: true
-	})) : null, overviewSection(), activityChartSection()), sharesSection())), h("AlertDialog", {
-		key: "confirm-dialog",
-		open: Boolean(target),
-		title: target ? tr(`永久删除“${target.title}”？`, `Delete “${target.title}”?`) : "",
-		message: tr("该记录将从 S.EE 永久删除，已分享的链接会立即失效。", "This item will be permanently removed from S.EE and its share link will stop working."),
-		buttons: [tr("删除", "Delete"), tr("取消", "Cancel")],
-		onAction: (index) => {
-			const pending = store.confirmDelete;
-			setConfirmDelete(null);
-			if (index === 0 && pending) deleteShare(pending);
-		},
-		onDismiss: () => setConfirmDelete(null)
-	}), h("Toast", {
+	})) : null), sharesSection(), h("Column", {
+		tw: "mx-4 gap-3 p-3 rounded-xl",
+		background: card(),
+		borderWidth: 1,
+		borderColor: rule()
+	}, overviewSection(), activityChartSection()))), target ? deleteDialog(target) : null, h("Toast", {
 		key: "toast",
 		open: Boolean(store.toast),
 		title: store.toast?.text ?? "",
@@ -2722,7 +2856,7 @@ function wNote(header, message, detail) {
 	}) : null, h("Spacer"));
 }
 function wBar(label, value, fraction, color) {
-	return h("Column", { gap: 4 }, h("Row", { gap: 6 }, wText(label, { fontSize: 12 }), h("Spacer"), wText(value, {
+	return h("Column", { gap: 4 }, h("Row", { gap: 6 }, h("Column", { width: 194 }, wText(label, { fontSize: 12 })), h("Spacer"), wText(value, {
 		fontSize: 12,
 		fontWeight: 600
 	})), h("Progress", {
@@ -2749,61 +2883,59 @@ function buildWidget(family) {
 		color: "secondary"
 	}), accent);
 	if (!store.token) return wNote(header, tr("尚未连接", "Not connected"), tr("在看板设置中填写 API 令牌", "Add an API token in settings"));
-	const { usage, links, texts, files, updatedAt } = store.account;
-	if (!usage && !links.length) return wNote(header, isRefreshing() || !updatedAt ? tr("正在读取…", "Loading…") : tr("还没有分享记录", "No shares yet"));
+	const { usage, links, texts, files, updatedAt, error, listErrors } = store.account;
+	if (!usage && !links.length && !texts.length && !files.length) return wNote(header, error || listErrors.links ? tr("读取失败，请刷新", "Refresh to retry") : isRefreshing() || !updatedAt ? tr("正在读取…", "Loading…") : tr("还没有分享记录", "No shares yet"));
 	const visits = totalLinkVisits(links);
 	const today = shareTotal(usage, "today");
 	const ranked = orderBy(links, [(item) => num(item.visit_count)], ["desc"]);
 	const activity = buildDailyActivity(links, texts, files, 14);
 	const storage = storageStats(usage);
 	const linkName = (item) => item.slug || stripProtocol(item.short_url);
-	if (family === "small" && $metrix.platform === "windows") return h("Column", { gap: 6 }, header, h("Row", {
-		gap: 10,
-		alignItems: "center"
-	}, h("Column", {
-		gap: 2,
-		width: 108
-	}, wText(compactCount(visits), {
-		fontSize: 26,
-		fontWeight: 700
-	}), wText(tr(`今日 ${today} 次分享`, `${today} shares today`), {
+	const total = usage ? compactCount(today) : "—";
+	const views = listErrors.links ? "—" : compactCount(visits);
+	const summary = tr(`最近 ${links.length} 条短链访问 ${views}`, `${views} visits · last ${links.length} links`);
+	const caption = tr("今日分享", "Shares today");
+	const trend = Object.values(listErrors).some(Boolean) ? null : activity.counts;
+	const large = family === "large";
+	if (family === "small") return h("Column", { gap: 4 }, header, h("Spacer"), wText(caption, {
 		fontSize: 11,
 		color: "secondary"
-	})), wChart(activity.counts, accent)));
-	if (family === "small") return h("Column", { gap: 4 }, header, h("Spacer"), wText(compactCount(visits), {
-		fontSize: 28,
-		fontWeight: 700
-	}), wText(tr(`最近 ${links.length} 条短链累计访问`, `Visits, last ${links.length} links`), {
+	}), wText(total, {
+		fontSize: 27,
+		fontWeight: 650
+	}), trend ? wChart(trend, accent, 26) : null, wText(summary, {
 		fontSize: 11,
 		color: "secondary",
 		maxLines: 2
-	}), ranked[0] ? wText(`${tr("热门", "Top")} · ${linkName(ranked[0])}`, {
-		fontSize: 11,
-		color: "secondary"
-	}) : wText(tr(`今日分享 ${today} 次`, `${today} shares today`), {
-		fontSize: 11,
-		color: "secondary"
 	}));
 	const max = Math.max(1, num(ranked[0]?.visit_count));
-	const count = family === "large" ? 5 : 3;
-	return h("Column", { gap: family === "large" ? 8 : 5 }, header, h("Row", {
-		gap: 8,
-		alignItems: "end"
-	}, wText(compactCount(visits), {
-		fontSize: family === "large" ? 26 : 20,
-		fontWeight: 700
-	}), wText(tr(`次访问 · 今日 ${today} 次分享`, `visits · ${today} shares today`), {
+	return h("Column", { gap: large ? 10 : 6 }, header, h("Row", {
+		gap: 10,
+		alignItems: "center"
+	}, h("Column", {
+		width: 110,
+		gap: 2
+	}, wText(caption, {
 		fontSize: 11,
 		color: "secondary"
-	})), family === "large" && activity.total > 0 ? wChart(activity.counts, accent, 44) : null, ...ranked.slice(0, count).map((item) => wBar(linkName(item), compactCount(num(item.visit_count)), num(item.visit_count) / max, accent)), family === "large" && usage ? wText(tr(`存储 ${formatStorageMb(storage.usedMb)}${storage.unlimited ? "" : ` / ${formatStorageMb(storage.limitMb)}`} · ${num(usage.file_count)} 个文件`, `Storage ${formatStorageMb(storage.usedMb)}${storage.unlimited ? "" : ` / ${formatStorageMb(storage.limitMb)}`} · ${num(usage.file_count)} files`), {
+	}), wText(total, {
+		fontSize: large ? 28 : 22,
+		fontWeight: 650
+	})), trend ? wChart(trend, accent, large ? 62 : 40) : null), wText(summary, {
+		fontSize: 12,
+		fontWeight: 600
+	}), ...!listErrors.links ? ranked.slice(0, large ? 4 : 2).map((item) => large ? wBar(linkName(item), compactCount(num(item.visit_count)), num(item.visit_count) / max, accent) : h("Row", { gap: 8 }, h("Column", { width: 192 }, wText(linkName(item), { fontSize: 11 })), h("Spacer"), wText(compactCount(num(item.visit_count)), {
+		fontSize: 11,
+		fontWeight: 600
+	}))) : [], h("Spacer"), large && usage ? wText(tr(`存储 ${formatStorageMb(storage.usedMb)}${storage.unlimited ? "" : ` / ${formatStorageMb(storage.limitMb)}`} · ${compactCount(num(usage.file_count))} 个文件`, `Storage ${formatStorageMb(storage.usedMb)}${storage.unlimited ? "" : ` / ${formatStorageMb(storage.limitMb)}`} · ${compactCount(num(usage.file_count))} files`), {
 		fontSize: 11,
 		color: "secondary"
-	}) : null, h("Spacer"));
+	}) : null);
 }
 function widgetView() {
 	return {
-		small: buildWidget("small"),
-		medium: buildWidget("medium"),
+		small: buildWidget($metrix.platform === "windows" ? "medium" : "small"),
+		medium: buildWidget($metrix.platform === "windows" ? "small" : "medium"),
 		large: buildWidget("large")
 	};
 }

@@ -31,12 +31,12 @@ import {
   syncInputs,
 } from "../src/state/store.ts";
 import { enrichRemoteThumbnails, thumbs } from "../src/state/thumbs.ts";
-import { beginUpload, cancelUpload, dismissBatch, isUploading } from "../src/state/upload.ts";
+import { beginUpload, dismissBatch, isUploading } from "../src/state/upload.ts";
 import { notchExpandedView, notchView } from "../src/ui/notch.ts";
 import { shell } from "../src/ui/panel.ts";
 import { trayView } from "../src/ui/tray.ts";
 import { widgetView } from "../src/ui/widget.ts";
-import { capture, host, nodes, requestURL, text } from "./helpers.ts";
+import { capture, click, find, host, nodes, requestURL, text } from "./helpers.ts";
 
 const nowSec = Math.floor(Date.now() / 1000);
 
@@ -413,7 +413,8 @@ test("handles file-action right-click via payload.waitUntil and records explicit
   // Notch promotes an active activity while uploading.
   assert.ok(notchView().activity?.id);
 
-  cancelUpload();
+  assert.ok(find(shell(), "取消上传"));
+  click(find(notchExpandedView(), "取消上传"));
   await waited[0];
   assert.equal(store.batch?.outcome, "canceled");
   assert.equal(tusDeleteCalled, true);
@@ -513,8 +514,8 @@ test("formats copy output as URL, Markdown, and HTML, toggles private/QR, and de
   assert.ok(!nodes(shell()).some((node) => node.props?.key === "toggle-options"));
   assert.ok(!nodes(shell()).some((node) => node.props?.key === "share-clipboard"));
   const privateBtn = nodes(shell()).find((node) => node.props?.key === "toggle-private");
-  assert.ok(privateBtn && typeof privateBtn.props?.onClick === "function");
-  (privateBtn.props.onClick as () => void)();
+  assert.equal(privateBtn?.props?.value, false);
+  (privateBtn!.props!.onChange as (value: boolean) => void)(true);
   assert.equal(isPrivateUpload(), true);
   // Unchanged settings preserve the inline override; changing settings resets the override.
   syncInputs({ domain: "", auto_copy: true, private_upload: false });
@@ -533,8 +534,23 @@ test("formats copy output as URL, Markdown, and HTML, toggles private/QR, and de
     ),
   );
 
-  // Delete short link and file
-  await deleteShare(linkShare);
+  const menu = find(shell(), "Beta").props!.contextMenu as {
+    label?: string;
+    onClick: () => void;
+  }[];
+  const requestDelete = menu.find((item) => item.label === "从 S.EE 永久删除…")!.onClick;
+  requestDelete();
+  const stale = find(shell(), "删除");
+  assert.equal(find(shell(), "取消").props?.autoFocus, true);
+  click(find(shell(), "取消"));
+  assert.equal(store.confirmDelete, null);
+  await click(stale);
+  assert.equal(deletedCalls.length, 0);
+
+  requestDelete();
+  const confirm = find(shell(), "删除");
+  await click(confirm);
+  await click(confirm);
   await deleteShare(imgShare);
   assert.equal(deletedCalls[0]?.method, "DELETE");
   assert.equal(deletedCalls[0]?.path, "/api/v1/shorten");
@@ -709,4 +725,60 @@ test("shares mixed native items in order and copies all links once", async () =>
   assert.deepEqual(writeText.mock.calls, [
     ["https://s.ee/fixture\nhttps://i.see.you/clip.png\nhttps://fs.to/note1\nhttps://s.ee/fixture"],
   ]);
+});
+
+test("keeps more shares accessible and clears expansion when leaving an account", async () => {
+  globalThis.fetch = async (value) => respond(value);
+  await refresh();
+  const link = store.account.links[0]!;
+  store.account.links = Array.from({ length: 5 }, (_, j) => ({
+    ...link,
+    slug: "demo-" + j,
+    title: "Demo " + j,
+    created_at: Math.floor(Date.now() / 1000) - j,
+  }));
+  assert.doesNotMatch(text(shell()), /Demo 4/);
+  click(find(shell(), "展开列表"));
+  assert.match(text(shell()), /Demo 4/);
+  setToken("another-fixture");
+  assert.doesNotMatch(text(shell()), /Demo 4/);
+  assert.equal(store.listExpanded, false);
+});
+
+test("keeps missing visit totals distinct from zero on partial refresh", () => {
+  store.account.usage = sampleUsage;
+  store.account.listErrors.links = "offline";
+  assert.match(text(shell()), /部分记录未更新/);
+  for (const card of Object.values(widgetView())) assert.match(text(card), /访问 —/);
+  delete store.account.listErrors.links;
+  assert.match(text(widgetView().small), /访问 0/);
+});
+
+test("retries a failed upload from the panel and clears the notch action on success", async () => {
+  let attempts = 0;
+  globalThis.fetch = async (input) => {
+    if (requestURL(input).endsWith("/file/upload") && !attempts++) {
+      return Response.json({ code: 400, message: "offline" }, { status: 400 });
+    }
+    return respond(input);
+  };
+  await beginUpload(async () => [bytesFile("clip.png", new Uint8Array([1, 2, 3]))]);
+  assert.ok(find(notchExpandedView(), "重试上传"));
+  await click(find(shell(), "重试上传"));
+  assert.equal(attempts, 2);
+  assert.equal(store.batch?.outcome, "ok");
+  assert.ok(!nodes(notchExpandedView()).some((node) => node.props?.key === "retry-upload"));
+});
+
+test("changes the list and usage range independently", () => {
+  const select = (key: string, index: number) => {
+    const group = nodes(shell()).find((node) => node.props?.key === key)!;
+    (group.props!.onChange as (index: number) => void)(index);
+  };
+  select("list-tab", 1);
+  assert.equal(store.listTab, "top");
+  assert.equal(store.range, "today");
+  select("range", 1);
+  assert.equal(store.range, "month");
+  assert.equal(store.listTab, "top");
 });
