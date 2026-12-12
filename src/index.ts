@@ -1,7 +1,11 @@
 import { readToken } from "./api/see.ts";
 import { initLanguage, resolveLang, type WorkerEnv } from "./config/i18n.ts";
 import { refresh, setToken, stop } from "./state/account.ts";
-import { prefillFromClipboard } from "./state/composer.ts";
+import {
+  handleSelectionAction,
+  handleShareAction,
+  prefillFromClipboard,
+} from "./state/composer.ts";
 import {
   REFRESH_MS,
   bumpClipboardEpoch,
@@ -9,9 +13,10 @@ import {
   setLang,
   store,
   syncInputs,
+  syncShortcut,
 } from "./state/store.ts";
 import { renderWithThumbs, scheduleThumbEnrich } from "./state/thumbs.ts";
-import { actionFiles, beginUpload, updatePanelState } from "./state/upload.ts";
+import { actionFiles, beginUpload, captureAndUpload, updatePanelState } from "./state/upload.ts";
 import { notchView } from "./ui/notch.ts";
 import { panelView } from "./ui/panel.ts";
 import { trayView } from "./ui/tray.ts";
@@ -44,6 +49,7 @@ export async function event(name: string, payload?: Record<string, unknown>): Pr
         return;
       case "stop":
         stop();
+        await syncShortcut("");
         return;
       case "collapse":
         bumpClipboardEpoch();
@@ -73,6 +79,25 @@ export async function event(name: string, payload?: Record<string, unknown>): Pr
         waitUntil: action.waitUntil ?? null,
       });
     }
+    return;
+  }
+  if (name === "selection-action" && payload) {
+    const action = payload as unknown as MetrixSelectionActionPayload;
+    if (action.inputs) syncInputs(action.inputs);
+    setToken(readToken());
+    handleSelectionAction(action);
+    return;
+  }
+  if (name === "share-action" && payload) {
+    const action = payload as unknown as MetrixShareActionPayload;
+    if (action.inputs) syncInputs(action.inputs);
+    setToken(readToken());
+    handleShareAction(action);
+    return;
+  }
+  if (name === "shortcut") {
+    setToken(readToken());
+    void captureAndUpload();
   }
 }
 

@@ -31,12 +31,23 @@ export type ComposerState =
 // Explicit outcome for a completed upload batch (no magic "canceled" strings).
 export type UploadOutcome = "ok" | "partial" | "failed" | "canceled" | "timeout";
 
+export type BatchSource =
+  | FileSource
+  | {
+      name: string;
+      size: number;
+      mime: string;
+      retryable: false;
+      content: string;
+      kind: "link" | "text";
+    };
+
 export interface UploadItem {
   id: number;
   name: string;
   size: number;
   mime: string;
-  source: FileSource;
+  source: BatchSource;
   retryable: boolean;
   sent: number;
   status: "queued" | "uploading" | "done" | "failed";
@@ -72,6 +83,7 @@ export interface SupportFlags {
   notify: boolean;
   capture: boolean;
   topmost: boolean;
+  share: boolean;
 }
 
 export interface AccountData {
@@ -155,6 +167,7 @@ export const store = {
     notify: false,
     capture: false,
     topmost: false,
+    share: false,
   } as SupportFlags,
 
   // Internal lifecycle & concurrency guards.
@@ -264,6 +277,37 @@ export function openUrl(url: string): void {
   $metrix.openURL(url);
 }
 
+let desiredShortcut = "";
+let registeredShortcut = "";
+let syncingShortcut = false;
+
+export async function syncShortcut(next: string): Promise<void> {
+  desiredShortcut = next.trim();
+  if (syncingShortcut || !$metrix.registerShortcut) return;
+  syncingShortcut = true;
+  try {
+    while (registeredShortcut !== desiredShortcut) {
+      if (registeredShortcut) {
+        await $metrix.unregisterShortcut?.(registeredShortcut);
+        registeredShortcut = "";
+      }
+      const target = desiredShortcut;
+      if (!target) break;
+      try {
+        await $metrix.registerShortcut(target);
+        registeredShortcut = target;
+      } catch {
+        // A conflict can clear before the next input sync.
+        if (target === desiredShortcut) break;
+      }
+    }
+  } catch {
+    // Keep ownership until the host confirms unregistration.
+  } finally {
+    syncingShortcut = false;
+  }
+}
+
 export function syncInputs(inputs: Record<string, unknown> | undefined): void {
   if (!inputs) return;
   store.customDomain = normalizeDomain(inputs.domain);
@@ -275,6 +319,7 @@ export function syncInputs(inputs: Record<string, unknown> | undefined): void {
     store.privateDefault = inputs.private_upload;
     store.privateOverride = null;
   }
+  void syncShortcut(typeof inputs.captureShortcut === "string" ? inputs.captureShortcut : "");
 }
 
 export async function togglePin(): Promise<void> {
@@ -299,6 +344,7 @@ export async function initCapabilities(onImageReady?: () => void): Promise<void>
     "notification",
     "desktop.captureRegion",
     "panel.setAlwaysOnTop",
+    "navigator.share",
   ] as const;
   const results = await Promise.all(checks.map((name) => $metrix.caniuse(name).catch(() => false)));
   store.support.paste = results[0] ?? false;
@@ -309,6 +355,7 @@ export async function initCapabilities(onImageReady?: () => void): Promise<void>
   store.support.notify = results[5] ?? false;
   store.support.capture = results[6] ?? false;
   store.support.topmost = results[7] ?? false;
+  store.support.share = results[8] ?? false;
   try {
     if ($metrix.panel?.state) store.panelState = await $metrix.panel.state();
   } catch {

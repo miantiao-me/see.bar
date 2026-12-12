@@ -1,6 +1,6 @@
 export interface BarInput {
   name: string;
-  type: "string" | "integer" | "number" | "bool" | "secret" | "file" | "select";
+  type: "string" | "integer" | "number" | "bool" | "secret" | "file" | "select" | "shortcut";
   label?: string;
   default?: string | number | boolean;
   placeholder?: string;
@@ -18,6 +18,22 @@ export interface BarFileAction {
   min?: number;
   max?: number;
   menu?: "top-level" | "submenu";
+  locales?: Record<string, string>;
+}
+
+export interface BarSelectionAction {
+  id: string;
+  title: string;
+  match?: "any" | "word" | "url" | "email" | "code";
+  present?: "popover" | "none";
+  locales?: Record<string, string>;
+}
+
+export interface BarShareAction {
+  id: string;
+  title: string;
+  types?: string;
+  max?: number;
   locales?: Record<string, string>;
 }
 
@@ -45,6 +61,8 @@ export interface BarManifest {
   };
   inputs?: BarInput[];
   fileActions?: BarFileAction[];
+  selectionActions?: BarSelectionAction[];
+  shareActions?: BarShareAction[];
   docs?: string;
   docsLocales?: Record<string, string>;
   apis?: string[];
@@ -164,6 +182,46 @@ export function renderBar(manifest: BarManifest, script: string): string {
       return [`    <action ${actionAttrs}>`, ...locales, "    </action>"].join("\n");
     });
     sections.push("  <file-actions>", ...actions, "  </file-actions>");
+  }
+
+  if (manifest.selectionActions?.length) {
+    const actions = manifest.selectionActions.map((action) => {
+      const actionAttrs = [
+        `id="${escapeAttr(action.id)}"`,
+        `title="${escapeAttr(action.title)}"`,
+        action.match ? `match="${action.match}"` : "",
+        action.present ? `present="${action.present}"` : "",
+      ]
+        .filter(Boolean)
+        .join(" ");
+      const locales = Object.entries(action.locales ?? {}).map(
+        ([lang, title]) =>
+          `      <locale lang="${escapeAttr(lang)}" title="${escapeAttr(title)}" />`,
+      );
+      if (!locales.length) return `    <action ${actionAttrs} />`;
+      return [`    <action ${actionAttrs}>`, ...locales, "    </action>"].join("\n");
+    });
+    sections.push("  <selection-actions>", ...actions, "  </selection-actions>");
+  }
+
+  if (manifest.shareActions?.length) {
+    const actions = manifest.shareActions.map((action) => {
+      const actionAttrs = [
+        `id="${escapeAttr(action.id)}"`,
+        `title="${escapeAttr(action.title)}"`,
+        action.types ? `types="${escapeAttr(action.types)}"` : "",
+        action.max === undefined ? "" : `max="${action.max}"`,
+      ]
+        .filter(Boolean)
+        .join(" ");
+      const locales = Object.entries(action.locales ?? {}).map(
+        ([lang, title]) =>
+          `      <locale lang="${escapeAttr(lang)}" title="${escapeAttr(title)}" />`,
+      );
+      if (!locales.length) return `    <action ${actionAttrs} />`;
+      return [`    <action ${actionAttrs}>`, ...locales, "    </action>"].join("\n");
+    });
+    sections.push("  <share-actions>", ...actions, "  </share-actions>");
   }
 
   if (manifest.docs) {

@@ -674,3 +674,39 @@ test("shares clipboard URLs via tray menu and falls back from paste() to read()/
   store.support.capture = false;
   vi.restoreAllMocks();
 });
+
+test("shares mixed native items in order and copies all links once", async () => {
+  const waited: Promise<unknown>[] = [];
+  globalThis.fetch = async (value) => respond(value);
+  Object.assign($metrix, { secret: () => "fixture-token" });
+  const writeText = vi.fn(async (_text: string) => {});
+  Object.assign(navigator.clipboard, { writeText });
+  await worker.event("share-action", {
+    id: "share",
+    inputs: { auto_copy: true },
+    items: [
+      { type: "url", url: "https://example.org/one" },
+      {
+        type: "image",
+        mimeType: "image/png",
+        size: 3,
+        read: async () => new Uint8Array([1, 2, 3]),
+      },
+      { type: "text", text: "hello" },
+      { type: "url", url: "https://example.org/two" },
+    ],
+    waitUntil: (task: Promise<unknown>) => waited.push(task),
+  });
+  assert.equal(waited.length, 1);
+  await Promise.all(waited);
+  assert.equal(store.batch?.outcome, "ok");
+  assert.equal(store.batch.items[1]?.name, "shared-image-2.png");
+  assert.equal(store.batch.items[1]?.mime, "image/png");
+  assert.deepEqual(
+    store.batch.records.map((r) => r.kind),
+    ["link", "file", "text", "link"],
+  );
+  assert.deepEqual(writeText.mock.calls, [
+    ["https://s.ee/fixture\nhttps://i.see.you/clip.png\nhttps://fs.to/note1\nhttps://s.ee/fixture"],
+  ]);
+});

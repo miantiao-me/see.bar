@@ -16,7 +16,7 @@ import {
 } from "../domain/payload.ts";
 import { copyText, notifyBackground, refresh } from "./account.ts";
 import { requireToken, showToast, store, tr } from "./store.ts";
-import { beginUpload, pathFiles } from "./upload.ts";
+import { beginUpload, pathFiles, shareActionSources } from "./upload.ts";
 
 const composerBusy = () => store.composer.kind === "busy";
 
@@ -292,4 +292,66 @@ export async function shareClipboard(
       : tr("无法读取剪贴板", "Couldn't read the clipboard"),
     readOk ? "info" : "error",
   );
+}
+
+export async function shareNative(url: string, title?: string): Promise<void> {
+  if (typeof navigator === "undefined" || typeof navigator.share !== "function") return;
+  try {
+    await navigator.share({ url, ...(title ? { title } : {}) });
+  } catch (error) {
+    if (error instanceof Error && error.name === "AbortError") return;
+    showToast(errorText(error) || tr("系统分享失败", "Share failed"), "error");
+  }
+}
+
+export function handleSelectionAction(action: MetrixSelectionActionPayload): void {
+  const text = (action.text ?? "").trim();
+  if (!text) return;
+  const run = async () => {
+    if (action.id === "shorten-url") {
+      const url = validURL(text);
+      if (!url) {
+        showToast(tr("选中的文本不是有效网址", "Selected text is not a valid URL"), "error");
+        return;
+      }
+      await publishShare({ kind: "link", url }, { notify: true });
+      return;
+    }
+    if (action.id === "share-text") {
+      await publishShare(
+        { kind: "text", content: action.text, textType: "plain_text" },
+        { notify: true },
+      );
+    }
+  };
+  const task = run();
+  action.waitUntil?.(task);
+}
+
+export function handleShareAction(action: MetrixShareActionPayload): void {
+  const items = action.items ?? [];
+  if (!items.length) return;
+  if (items.length > 1 || items[0]?.type === "image" || items[0]?.type === "file") {
+    void beginUpload(async () => shareActionSources(items), {
+      waitUntil: action.waitUntil ?? null,
+    });
+    return;
+  }
+  const urlItem = items.find((item) => item.type === "url" && item.url);
+  const textItem = items.find((item) => item.type === "text" && item.text?.trim());
+  const run = async () => {
+    const candidateUrl = validURL(urlItem?.url || textItem?.text || "");
+    if (candidateUrl) {
+      await publishShare({ kind: "link", url: candidateUrl }, { notify: true });
+      return;
+    }
+    if (textItem?.text?.trim()) {
+      await publishShare(
+        { kind: "text", content: textItem.text, textType: "plain_text" },
+        { notify: true },
+      );
+    }
+  };
+  const task = run();
+  action.waitUntil?.(task);
 }

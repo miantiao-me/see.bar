@@ -30,6 +30,37 @@ interface MetrixFileActionPayload {
   waitUntil?: (task: Promise<unknown>) => void;
 }
 
+interface MetrixSelectionActionPayload {
+  id: string;
+  text: string;
+  truncated?: boolean;
+  app?: string;
+  inputs?: Record<string, unknown>;
+  waitUntil?: (task: Promise<unknown>) => void;
+}
+
+interface MetrixShareActionItem {
+  type: "url" | "text" | "image" | "file";
+  url?: string;
+  text?: string;
+  name?: string;
+  size?: number;
+  mimeType?: string;
+  read?: (options?: { offset?: number; length?: number }) => Promise<Uint8Array>;
+}
+
+interface MetrixShareActionPayload {
+  id: string;
+  sourceApp?: string;
+  items: MetrixShareActionItem[];
+  inputs?: Record<string, unknown>;
+  waitUntil?: (task: Promise<unknown>) => void;
+}
+
+interface MetrixShortcutPayload {
+  accelerator?: string;
+}
+
 interface MetrixClipboardItem {
   types: readonly string[];
   getType(type: string): Promise<Blob>;
@@ -50,6 +81,11 @@ declare const $metrix: {
   log(...args: unknown[]): void;
   openURL(url: string): void;
   secret(name: string): string;
+  registerShortcut?: (accelerator: string) => Promise<void> | void;
+  unregisterShortcut?: (accelerator: string) => Promise<void> | void;
+  settings?: {
+    open(options?: { section?: string }): Promise<void> | void;
+  };
   showOpenDialog(options?: {
     title?: string;
     multiple?: boolean;
@@ -86,6 +122,8 @@ interface Navigator {
     read(): Promise<MetrixClipboardItem[]>;
     paste?: () => Promise<MetrixClipboardItem[]>;
   };
+  share?: (data: { title?: string; text?: string; url?: string; files?: File[] }) => Promise<void>;
+  canShare?: (data?: { title?: string; text?: string; url?: string; files?: File[] }) => boolean;
 }
 
 declare class Notification {

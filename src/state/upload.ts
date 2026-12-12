@@ -1,6 +1,9 @@
 import { clamp, sumBy, uniq } from "es-toolkit";
 import {
   MAX_BATCH,
+  MAX_TEXT,
+  createShortUrl,
+  createTextShare,
   MAX_FILES,
   SeeError,
   errorText,
@@ -10,7 +13,7 @@ import {
   type FileItem,
   type FileSource,
 } from "../api/see.ts";
-import { bytesFile, screenshotName } from "../domain/payload.ts";
+import { bytesFile, screenshotName, validURL } from "../domain/payload.ts";
 import { bytes, formatShare, stripProtocol, type ShareItem, type Tone } from "../domain/stats.ts";
 import { cancelActiveUpload, copyText, notifyBackground, refresh } from "./account.ts";
 import {
@@ -20,6 +23,7 @@ import {
   showToast,
   store,
   tr,
+  type BatchSource,
   type UploadBatch,
   type UploadItem,
   type UploadOutcome,
@@ -104,7 +108,7 @@ export function batchSummary(job: UploadBatch): {
         icon: "alert",
         title:
           failed.length > 1
-            ? tr(`${failed.length} 个文件失败`, `${failed.length} files failed`)
+            ? tr(`${failed.length} 项失败`, `${failed.length} items failed`)
             : tr("上传失败", "Upload failed"),
         detail: job.error || failed[0]?.error || "",
       };
@@ -127,7 +131,7 @@ export function batchSummary(job: UploadBatch): {
             ? tr(`已复制 ${done} 个链接`, `${done} links copied`)
             : tr("已上传并复制链接", "Link copied")
           : done > 1
-            ? tr(`已上传 ${done} 个文件`, `${done} files uploaded`)
+            ? tr(`已分享 ${done} 项`, `${done} items shared`)
             : tr("已上传 1 个文件", "1 file uploaded"),
         detail: done === 1 ? (job.records[0]?.url ?? "") : "",
       };
@@ -173,13 +177,46 @@ export function actionFiles(items: MetrixFileActionItem[]): FileSource[] {
     }));
 }
 
+export function shareActionSources(items: MetrixShareActionItem[]): BatchSource[] {
+  return items.map((item, index): BatchSource => {
+    if (item.type === "url" || item.type === "text") {
+      const content = item.url ?? item.text ?? "";
+      const url = validURL(content);
+      if (item.type === "url" && !url) throw new SeeError(tr("不支持此链接", "Unsupported URL"));
+      return {
+        name: url || content.trim().split(/\r?\n/, 1)[0]!.slice(0, 60) || tr("未命名", "Untitled"),
+        content: url || content,
+        kind: url ? "link" : "text",
+        size: new TextEncoder().encode(content).length,
+        mime: "text/plain",
+        retryable: false,
+      };
+    }
+    if (!item.read) throw new SeeError(tr("无法读取分享的文件", "Cannot read shared file"));
+    const mime = item.mimeType || (item.name ? mimeOf(item.name) : "application/octet-stream");
+    const ext = mime.startsWith("image/")
+      ? mime.slice(6).replace(/[^a-z0-9]/gi, "") || "png"
+      : "bin";
+    const name =
+      item.name ||
+      (item.type === "image" ? `shared-image-${index + 1}.${ext}` : `shared-file-${index + 1}`);
+    return {
+      name,
+      size: item.size ?? 0,
+      mime,
+      retryable: false,
+      read: item.read,
+    };
+  });
+}
+
 async function runUploadJob(
   job: UploadBatch,
   access: string,
   domain: string,
   isPrivate: boolean,
   version: number,
-  makeFiles: () => Promise<FileSource[] | null>,
+  makeFiles: () => Promise<BatchSource[] | null>,
   previous: UploadBatch | null,
 ): Promise<void> {
   const { signal } = job.controller;
@@ -202,7 +239,9 @@ async function runUploadJob(
 
     const total = sumBy(list, (item) => item.size);
     if (list.length > MAX_FILES || total > MAX_BATCH) {
-      throw new SeeError(tr("每次最多 64 个文件、共 1 GiB", "Up to 64 files and 1 GiB per batch"));
+      throw new SeeError(
+        tr("每次最多 256 个文件、共 1 GiB", "Up to 256 files and 1 GiB per batch"),
+      );
     }
 
     job.items = list.map((source, id) => ({
@@ -225,10 +264,51 @@ async function runUploadJob(
       item.status = "uploading";
       $metrix.invalidate();
       try {
+        const source = item.source;
+        if ("content" in source) {
+          if (source.kind === "text" && source.size > MAX_TEXT)
+            throw new SeeError(tr("文本超过 900 KB 上限", "Text exceeds the 900 KB limit"));
+          const created =
+            source.kind === "link"
+              ? await createShortUrl(
+                  access,
+                  store.lang,
+                  { targetUrl: source.content, domain },
+                  signal,
+                )
+              : await createTextShare(
+                  access,
+                  store.lang,
+                  {
+                    title: source.name,
+                    content: source.content,
+                    textType: "plain_text",
+                    domain: domain || undefined,
+                  },
+                  signal,
+                );
+          if (version !== store.sessionVersion) return;
+          signal.throwIfAborted();
+          const url = created.short_url || created.short_link || created.url;
+          if (!url) throw new SeeError(tr("未返回分享链接", "No share link returned"));
+          item.status = "done";
+          item.url = url;
+          job.records.push({
+            id: source.kind + ":" + url,
+            kind: source.kind,
+            title: source.name,
+            url,
+            subtitle: stripProtocol(url),
+            meta: "",
+            createdAt: Date.now(),
+          });
+          $metrix.invalidate();
+          continue;
+        }
         const res = await uploadStreaming(
           access,
           store.lang,
-          item.source,
+          source,
           { isPrivate, domain: domain || undefined },
           (delta) => {
             if (version !== store.sessionVersion) return;
@@ -272,7 +352,7 @@ async function runUploadJob(
           uploadedFile,
           ...store.account.files.filter((existing) => fileShareUrl(existing) !== res.url),
         ];
-        void cacheLocalThumb(item.source, res.url);
+        void cacheLocalThumb(source, res.url);
       } catch (error) {
         if (signal.aborted) throw error;
         item.status = "failed";
@@ -296,7 +376,7 @@ async function runUploadJob(
           ? "failed"
           : ("partial" satisfies UploadOutcome);
 
-    if (job.records.length === 1) {
+    if (job.records.length === 1 && job.records[0]?.kind === "file") {
       store.composer = {
         kind: "done",
         url: job.records[0]!.url,
@@ -342,7 +422,7 @@ async function runUploadJob(
 }
 
 export function beginUpload(
-  makeFiles: () => Promise<FileSource[] | null>,
+  makeFiles: () => Promise<BatchSource[] | null>,
   options: {
     waitUntil?: ((task: Promise<unknown>) => void) | null;
     selecting?: boolean;

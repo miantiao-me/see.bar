@@ -12,7 +12,7 @@ Shorten links, share text snippets, screenshots, and files, and keep an eye on y
 
 - **Shorten links and share text in one click**: Open the panel with a URL on your clipboard to auto-fill and shorten it immediately, type any note or snippet to publish a text share, or click the lock button next to the input to switch private file uploads on the fly. Generated links are copied automatically and can be opened as a QR code right inside the panel.
 - **Share from anywhere on your desktop**:
-  - **File manager right-click**: Select up to 64 files (up to 1 GB per batch) in Finder, File Explorer, GNOME Files, Dolphin, or Thunar and choose **Share via S.EE** to upload in the background with live progress, cancellation, and retry.
+  - **File manager right-click**: Select up to 256 files (up to 1 GiB per batch) in Finder, File Explorer, GNOME Files, Dolphin, or Thunar and choose **Share via S.EE** to upload in the background with live progress, cancellation, and retry.
   - **Menu bar & drag-and-drop**: Drop files directly onto the menu bar icon or panel, capture a screen region, or right-click the menu bar icon to share your clipboard, pick files, or copy any of your 5 most recent shares.
   - **Screen notch (Plus)**: Drop files, images, links, or text onto the notch to share immediately, track active uploads via the live progress ring, or open the notch to paste clipboard content, capture a screenshot, and copy recent links.
 - **Keep an eye on usage and link traffic**: Switch between **Today** and **Month** totals (with links, files, and text breakdown), monitor short link visits and storage capacity with automatic quota warnings, scan your 14-day sharing activity chart, and toggle between **Recent** shares (with image thumbnails) and **Top** links ranked by visits.
@@ -21,7 +21,7 @@ Shorten links, share text snippets, screenshots, and files, and keep an eye on y
 
 ## Install & Connect
 
-1. Requires **Metrix.Bar 0.3.4+**. Download [see.bar](dist/see.bar?raw=1) and import it into [Metrix.Bar](https://metrix.bar/).
+1. Requires **Metrix.Bar 0.4.3+**. Download [see.bar](dist/see.bar?raw=1) and import it into [Metrix.Bar](https://metrix.bar/).
 2. Create an API token in your [S.EE](https://s.ee) dashboard (a dedicated token for this dashboard is recommended).
 3. Open the dashboard settings in Metrix.Bar, paste your **API Token**, and optionally set a default short-link domain.
 

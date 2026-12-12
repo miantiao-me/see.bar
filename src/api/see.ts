@@ -4,7 +4,7 @@ import { t, type Lang } from "../config/i18n.ts";
 
 export const API_BASE = "https://s.ee/api/v1";
 export const MiB = 1024 * 1024;
-export const MAX_FILES = 64;
+export const MAX_FILES = 256;
 export const MAX_BATCH = 1024 * MiB;
 export const MAX_TEXT = 900 * 1024;
 export const DIRECT_UPLOAD_LIMIT = 4 * MiB;

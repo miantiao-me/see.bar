@@ -31,6 +31,7 @@ import {
   handleTransferDrop,
   setDraft,
   shareClipboard,
+  shareNative,
   submitComposer,
 } from "../state/composer.ts";
 import {
@@ -239,6 +240,18 @@ function quickShareBar(): VNode {
             size: 13,
             box: 24,
           }),
+          store.support.share
+            ? toolButton(
+                "res-share",
+                "share",
+                tr("系统分享", "Share"),
+                () => shareNative(done.url),
+                {
+                  size: 13,
+                  box: 24,
+                },
+              )
+            : null,
           toolButton("res-qr", "qr", tr("二维码", "QR code"), () => setQrFor(done.url), {
             size: 13,
             box: 24,

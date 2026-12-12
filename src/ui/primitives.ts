@@ -17,6 +17,7 @@ import {
   type Tone,
 } from "../domain/stats.ts";
 import { copyShare } from "../state/account.ts";
+import { shareNative } from "../state/composer.ts";
 import { openUrl, setConfirmDelete, setQrFor, store, tr } from "../state/store.ts";
 import { takeThumb } from "../state/thumbs.ts";
 
@@ -158,6 +159,14 @@ export function shareContextMenu(share: ShareItem) {
         onClick: () => void copyShare(share, fmt),
       })),
     },
+    ...(store.support.share
+      ? [
+          {
+            label: tr("系统分享…", "Share…"),
+            onClick: () => void shareNative(share.url, share.title),
+          },
+        ]
+      : []),
     { label: tr("显示二维码", "Show QR code"), onClick: () => setQrFor(share.url) },
     { label: tr("在浏览器中打开", "Open in browser"), onClick: () => openUrl(share.url) },
   ];

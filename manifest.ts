@@ -14,8 +14,8 @@ const SEE_ICON = `data:image/svg+xml,${encodeURIComponent(SEE_MARK)}`;
 const manifest: BarManifest = {
   id: "see",
   title: "S.EE",
-  version: "0.2.0",
-  minAppVersion: "0.3.4",
+  version: "0.3.0",
+  minAppVersion: "0.4.3",
   description:
     "Track S.EE usage and share short links, text, and files from the menu bar, notch, or right-click.",
   locales: {
@@ -85,6 +85,16 @@ const manifest: BarManifest = {
         label: "默认上传为私有文件",
       },
     },
+    {
+      name: "captureShortcut",
+      type: "shortcut",
+      label: "Capture & upload shortcut",
+      help: "Optional global shortcut to capture a screen region and upload it to S.EE.",
+      zh: {
+        label: "截图上传全局快捷键",
+        help: "可选，设置全局快捷键随时截取屏幕区域并上传到 S.EE。",
+      },
+    },
   ],
   fileActions: [
     {
@@ -92,7 +102,38 @@ const manifest: BarManifest = {
       title: "Share via S.EE",
       menu: "top-level",
       extensions: "*",
-      max: 64,
+      max: 256,
+      locales: {
+        "zh-Hans": "通过 S.EE 分享",
+      },
+    },
+  ],
+  selectionActions: [
+    {
+      id: "shorten-url",
+      title: "Shorten with S.EE",
+      match: "url",
+      present: "none",
+      locales: {
+        "zh-Hans": "用 S.EE 缩短链接",
+      },
+    },
+    {
+      id: "share-text",
+      title: "Share text via S.EE",
+      match: "any",
+      present: "none",
+      locales: {
+        "zh-Hans": "通过 S.EE 分享文本",
+      },
+    },
+  ],
+  shareActions: [
+    {
+      id: "share",
+      title: "Share via S.EE",
+      types: "url text image file",
+      max: 256,
       locales: {
         "zh-Hans": "通过 S.EE 分享",
       },
@@ -110,7 +151,9 @@ const manifest: BarManifest = {
     "localStorage",
     "match-media",
     "notification",
+    "share",
     "shell",
+    "shortcut",
   ],
   docs: `S.EE
 

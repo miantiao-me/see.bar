@@ -1,5 +1,6 @@
 import { NOTCH_STAGE_HEIGHT, brand, fileIconName, progressRingSvg } from "../config/theme.ts";
 import { bytes } from "../domain/stats.ts";
+import { shareNative } from "../state/composer.ts";
 import { store, tr, type UploadItem } from "../state/store.ts";
 import {
   batchSummary,
@@ -119,6 +120,15 @@ export function uploadResultCard(compact: boolean): VNode {
             text: tr("重试", "Retry"),
             onClick: () => retryUpload(),
           })
+        : null,
+      job.records.length === 1 && store.support.share
+        ? toolButton(
+            "share-batch",
+            "share",
+            tr("系统分享", "Share"),
+            () => shareNative(job.records[0]!.url, job.records[0]!.title),
+            { size: 14 },
+          )
         : null,
       job.records.length
         ? toolButton("copy-batch", "copy", tr("再次复制", "Copy again"), () => copyBatchRecords(), {
