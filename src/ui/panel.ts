@@ -11,6 +11,7 @@ import {
   rule,
   brandFill,
   brandTint,
+  prefersDark,
   type IconName,
 } from "../config/theme.ts";
 import { SUPPORTED_TRANSFER_FORMATS, type TransferDropEvent } from "../domain/payload.ts";
@@ -91,14 +92,39 @@ function header(): VNode {
   const pinnable =
     store.panelState.mode === "window" && (store.support.topmost || store.panelState.alwaysOnTop);
   const busy = isRefreshing();
+  const toast = store.toast;
+  const tone = toast?.tone === "error" ? (prefersDark() ? "#ff958c" : "#b42318") : brand();
   return h(
     "Column",
     { key: "header", tw: "shrink-0" },
     h(
       "Row",
       { tw: "items-center gap-1.5 pl-4 pr-2.5 pt-2.5 pb-2" },
-      svgIcon(SEE_SVG, 16, brand()),
-      T(store.customDomain || "S.EE", { tw: "text-[15px] font-semibold truncate flex-1 min-w-0" }),
+      toast
+        ? h(
+            "Row",
+            { tw: "flex-1 min-w-0 items-center gap-1.5" },
+            Icon(
+              toast.tone === "error" ? "alert" : toast.tone === "success" ? "checkCircle" : "info",
+              15,
+              tone,
+            ),
+            T(toast.text, {
+              role: "status",
+              tooltip: toast.text,
+              textColor: tone,
+              tw: "flex-1 min-w-0 text-[12px] font-medium truncate",
+            }),
+            toolButton("dismiss-feedback", "close", tr("关闭提示", "Dismiss message"), clearToast),
+          )
+        : h(
+            "Row",
+            { tw: "flex-1 min-w-0 items-center gap-1.5" },
+            svgIcon(SEE_SVG, 16, brand()),
+            T(store.customDomain || "S.EE", {
+              tw: "text-[15px] font-semibold truncate flex-1 min-w-0",
+            }),
+          ),
       store.support.capture
         ? toolButton(
             "capture",
@@ -199,32 +225,33 @@ function quickShareBar(): VNode {
     h(
       "Row",
       { tw: "items-center gap-2" },
+      // ToggleBase is a leaf in 0.4.7. Keep the label visible beneath its hit area.
       h(
-        "ToggleBase",
+        "Row",
         {
-          key: "toggle-private",
-          value: priv,
-          focusRingColor: brand(),
+          gap: 6,
           paddingX: 8,
           height: 32,
           radius: 7,
-          center: true,
+          alignItems: "center",
           shrink: 0,
           background: priv ? brandTint() : "#00000000",
+        },
+        Icon(priv ? "lock" : "unlock", 14, priv ? brand() : muted()),
+        T(priv ? tr("文件私有", "Private files") : tr("文件公开", "Public files"), {
+          fontSize: 12,
+          textColor: priv ? brand() : muted(),
+        }),
+        h("ToggleBase", {
+          key: "toggle-private",
+          value: priv,
           label: privateTip,
           tooltip: privateTip,
-          tw: "cursor-pointer hover:bg-text/10 focus-visible:bg-text/15 active:opacity-80",
+          focusRingColor: brand(),
+          radius: 7,
+          tw: "absolute inset-0 cursor-pointer hover:bg-text/10 focus-visible:bg-text/10 active:bg-text/15",
           onChange: setPrivateUpload,
-        },
-        h(
-          "Row",
-          { gap: 6, alignItems: "center" },
-          Icon(priv ? "lock" : "unlock", 14, priv ? brand() : "textMuted"),
-          T(priv ? tr("文件私有", "Private files") : tr("文件公开", "Public files"), {
-            fontSize: 12,
-            textColor: priv ? brand() : "textMuted",
-          }),
-        ),
+        }),
       ),
       h("Spacer"),
       h(
@@ -792,14 +819,6 @@ export function shell(): VNode {
       ),
     ),
     target ? deleteDialog(target) : null,
-    h("Toast", {
-      key: "toast",
-      open: Boolean(store.toast),
-      title: store.toast?.text ?? "",
-      type: store.toast?.tone ?? "info",
-      timeout: 2500,
-      onClose: clearToast,
-    }),
   );
 }
 

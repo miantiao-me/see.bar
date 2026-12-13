@@ -40,6 +40,9 @@ function queueRow(item: UploadItem, accent: string): VNode {
         ? h("Progress", {
             value: item.size > 0 ? item.sent / item.size : -1,
             width: 52,
+            height: 4,
+            radius: 2,
+            background: accent + "26",
             textColor: accent,
             label: item.name,
             shrink: 0,

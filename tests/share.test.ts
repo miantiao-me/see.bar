@@ -19,6 +19,7 @@ import {
 } from "../src/state/composer.ts";
 import {
   clearToast,
+  showToast,
   cycleCopyFormat,
   isPrivateUpload,
   setConfirmDelete,
@@ -468,6 +469,26 @@ test("supports notch transfer drops for URLs, Markdown text, and PNG images", as
   assert.match(text(expandedAfterUpload), /Beta/);
   dismissBatch();
   assert.match(text(notchExpandedView()), /拖入文件、链接或文本分享/);
+});
+
+test("file visibility stays readable with a draft and transient feedback", () => {
+  setDraft("https://example.com");
+  // The host only paints leaf controls themselves, never labels nested inside them.
+  const visible = () =>
+    nodes(shell())
+      .filter((n) => n.type === "Text")
+      .map((n) => n.props?.text);
+  assert.ok(visible().includes("文件公开"));
+  const toggle = nodes(shell()).find((n) => n.props?.key === "toggle-private")!;
+  assert.equal(toggle.children?.length ?? 0, 0);
+  (toggle.props!.onChange as (value: boolean) => void)(true);
+  showToast("上传失败", "error");
+  assert.ok(visible().includes("文件私有"));
+  assert.ok(visible().includes("上传失败"));
+  click(find(shell(), "关闭提示"));
+  assert.ok(!visible().includes("上传失败"));
+  assert.ok(visible().includes("文件私有"));
+  assert.equal(store.draft, "https://example.com");
 });
 
 test("formats copy output as URL, Markdown, and HTML, toggles private/QR, and deletes items", async () => {

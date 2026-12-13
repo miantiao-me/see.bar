@@ -62,6 +62,7 @@ export const ICON_NAMES = {
   check: "ri:check-line",
   checkCircle: "ri:checkbox-circle-line",
   alert: "ri:error-warning-line",
+  info: "ri:information-line",
   warning: "ri:alert-line",
   close: "ri:close-line",
   closeCircle: "ri:close-circle-line",
