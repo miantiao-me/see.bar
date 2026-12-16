@@ -15,9 +15,10 @@ export function trayView() {
   const running = isUploading();
   const pct = Math.round(uploadProgress() * 100);
   const svg = running ? progressRingSvg(uploadProgress()) : SEE_SVG;
-  const { usage, links, texts, files, error } = store.account;
+  const { usage, links, texts, files, error, listErrors } = store.account;
   const today = shareTotal(usage, "today");
   const visits = totalLinkVisits(links);
+  const visitsLabel = listErrors.links ? "—" : compactCount(visits);
 
   const tooltip = running
     ? tr(`正在上传 · ${pct}%`, `Uploading · ${pct}%`)
@@ -25,8 +26,8 @@ export function trayView() {
       ? tr("松开即可上传到 S.EE", "Release to upload to S.EE")
       : usage
         ? tr(
-            `S.EE · 今日 ${today} 次分享 · ${compactCount(visits)} 次访问`,
-            `S.EE · ${today} shares today · ${compactCount(visits)} visits`,
+            `S.EE · 今日 ${today} 次分享 · ${visitsLabel} 次访问`,
+            `S.EE · ${today} shares today · ${visitsLabel} visits`,
           )
         : "S.EE";
 

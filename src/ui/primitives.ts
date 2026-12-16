@@ -8,10 +8,12 @@ import {
   prefersDark,
   brandButtonBg,
   brandButtonInk,
+  danger,
   paper,
   muted,
   brandBar,
   rule,
+  warning,
   fileIconName,
   type IconName,
 } from "../config/theme.ts";
@@ -26,7 +28,7 @@ import {
 } from "../domain/stats.ts";
 import { copyShare } from "../state/account.ts";
 import { shareNative } from "../state/composer.ts";
-import { openUrl, setConfirmDelete, setQrFor, store, tr } from "../state/store.ts";
+import { openQrFor, openUrl, setConfirmDelete, setQrFor, store, tr } from "../state/store.ts";
 import { takeThumb } from "../state/thumbs.ts";
 
 export type Child = VNode | string | number | boolean | null | undefined;
@@ -88,13 +90,21 @@ export function spinIcon(size: number, textColor = "textMuted"): VNode {
 }
 
 const TONE_TEXT: Record<Tone, string> = {
-  success: "text-success",
-  warning: "text-warning",
-  danger: "text-danger",
+  get success() {
+    return `text-[${brand()}]`;
+  },
+  get warning() {
+    return `text-[${warning()}]`;
+  },
+  get danger() {
+    return `text-[${danger()}]`;
+  },
   get accent() {
     return `text-[${brand()}]`;
   },
-  muted: "text-textMuted",
+  get muted() {
+    return `text-[${muted()}]`;
+  },
 };
 
 export function toneText(tone: Tone): string {
@@ -161,7 +171,10 @@ export function toolButton(
   );
 }
 
-export function shareContextMenu(share: ShareItem) {
+export function shareContextMenu(share: ShareItem, fromNotch = false) {
+  const openPanelIfNotch = () => {
+    if (fromNotch) void $metrix.panel?.open?.().catch(() => undefined);
+  };
   const items: Record<string, unknown>[] = [
     { label: tr("复制链接", "Copy link"), onClick: () => void copyShare(share) },
     {
@@ -179,7 +192,14 @@ export function shareContextMenu(share: ShareItem) {
           },
         ]
       : []),
-    { label: tr("显示二维码", "Show QR code"), onClick: () => setQrFor(share.url) },
+    {
+      label: tr("显示二维码", "Show QR code"),
+      onClick: () => {
+        if (fromNotch) openQrFor(share.url);
+        else setQrFor(share.url);
+        openPanelIfNotch();
+      },
+    },
     { label: tr("在浏览器中打开", "Open in browser"), onClick: () => openUrl(share.url) },
   ];
   if (canDeleteShare(share)) {
@@ -187,7 +207,10 @@ export function shareContextMenu(share: ShareItem) {
       { separator: true },
       {
         label: tr("从 S.EE 永久删除…", "Delete from S.EE…"),
-        onClick: () => setConfirmDelete(share),
+        onClick: () => {
+          setConfirmDelete(share);
+          openPanelIfNotch();
+        },
       },
     );
   }
@@ -228,7 +251,7 @@ export function shareListRow(share: ShareItem, compact: boolean): VNode {
     Boolean,
   );
   const primaryText = compact ? { textColor: "#ffffff" } : {};
-  const mutedText = { textColor: compact ? "#ffffffaa" : muted() };
+  const mutedText = { textColor: compact ? "#ffffffc8" : muted() };
   return h(
     "ButtonBase",
     {
@@ -241,7 +264,7 @@ export function shareListRow(share: ShareItem, compact: boolean): VNode {
       label: share.title,
       tooltip: `${share.url}\n${tr("点击复制 · 右键更多操作", "Click to copy · Right-click for actions")}`,
       onClick: () => copyShare(share),
-      contextMenu: shareContextMenu(share),
+      contextMenu: shareContextMenu(share, compact),
       dragData: { text: drag },
       tw: compact
         ? "cursor-pointer hover:bg-[#ffffff14] active:opacity-80"
@@ -259,7 +282,7 @@ export function shareListRow(share: ShareItem, compact: boolean): VNode {
           ...primaryText,
         }),
         T(share.subtitle, {
-          tw: "text-[11px] text-textMuted font-mono truncate",
+          tw: "text-[11px] font-mono truncate",
           ...mutedText,
         }),
       ),
@@ -267,11 +290,11 @@ export function shareListRow(share: ShareItem, compact: boolean): VNode {
         "Column",
         { tw: "items-end gap-0.5 shrink-0 max-w-[96px]" },
         T(subParts[0] ?? " ", {
-          tw: "text-[11px] text-textMuted tabular-nums truncate",
+          tw: "text-[11px] tabular-nums truncate",
           ...mutedText,
         }),
         T(subParts[1] ?? " ", {
-          tw: "text-[10.5px] text-textMuted tabular-nums truncate",
+          tw: "text-[10.5px] tabular-nums truncate",
           ...mutedText,
         }),
       ),
@@ -318,13 +341,19 @@ export function configView(compact = false): VNode {
     "Column",
     { tw: "flex-1 size-full min-h-0 items-center justify-center gap-2 px-8 py-6" },
     Icon("share", 24, compact ? BRAND_DARK : brand()),
-    T(tr("连接 S.EE", "Connect to S.EE"), { tw: "text-[14px] font-semibold text-center" }),
+    T(tr("连接 S.EE", "Connect to S.EE"), {
+      tw: "text-[14px] font-semibold text-center",
+      ...(compact ? { textColor: "#ffffff" } : {}),
+    }),
     T(
       tr(
         "在 S.EE 创建 API 令牌并填入设置，即可查看统计并通过菜单栏、刘海屏或右键分享。",
         "Create an API token in S.EE and add it in settings to view stats and share from the menu bar, notch, or right-click.",
       ),
-      { tw: "text-[12px] text-textMuted text-center leading-snug" },
+      {
+        tw: "text-[12px] text-center leading-snug",
+        textColor: compact ? "#ffffffcc" : muted(),
+      },
     ),
     $metrix.settings
       ? actionButton(

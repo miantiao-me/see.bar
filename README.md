@@ -24,7 +24,7 @@ Drag the completed link into another app or use the copy icon to put it on the c
 
 ## Install & Connect
 
-1. Requires **Metrix.Bar 0.4.3+**. Download [see.bar](dist/see.bar?raw=1) and import it into [Metrix.Bar](https://metrix.bar/).
+1. Requires **Metrix.Bar 0.4.7+**. Download [see.bar](dist/see.bar?raw=1) and import it into [Metrix.Bar](https://metrix.bar/).
 2. Create an API token in your [S.EE](https://s.ee) dashboard (a dedicated token for this dashboard is recommended).
 3. Open the dashboard settings in Metrix.Bar, paste your **API Token**, and optionally set a default short-link domain.
 
@@ -41,18 +41,19 @@ Drag the completed link into another app or use the copy icon to put it on the c
 
 ## Settings
 
-| Setting                      | Default           | What it controls                                                                         |
-| ---------------------------- | ----------------- | ---------------------------------------------------------------------------------------- |
-| **Language**                 | Follow Metrix.Bar | Follow the app, English, or Simplified Chinese. Restart after changing the app language. |
-| **API Token**                | _Required_        | Your S.EE API token (stored securely in your OS Keychain)                                |
-| **Short link domain**        | `s.ee`            | Optional default domain for new short links                                              |
-| **Copy links after sharing** | On                | Automatically copy generated links to the clipboard                                      |
-| **Upload files as private**  | Off               | Upload files as private by default                                                       |
+| Setting                       | Default           | What it controls                                                                         |
+| ----------------------------- | ----------------- | ---------------------------------------------------------------------------------------- |
+| **Language**                  | Follow Metrix.Bar | Follow the app, English, or Simplified Chinese. Restart after changing the app language. |
+| **API Token**                 | _Required_        | Your S.EE API token (stored securely in your OS Keychain)                                |
+| **Short link domain**         | `s.ee`            | Optional default domain for new short links                                              |
+| **Copy links after sharing**  | On                | Automatically copy generated links to the clipboard                                      |
+| **Upload files as private**   | Off               | Upload files as private by default                                                       |
+| **Capture & upload shortcut** | _None_            | Optional global shortcut to capture a screen region and upload it to S.EE                |
 
 ## Privacy & Permissions
 
 - **Your token stays local**: Your API token is stored in your OS Keychain and sent only to `https://s.ee` over HTTPS.
-- **Network access**: Connects only to `https://s.ee` and S.EE's image CDNs (`files.seeusercontent.com`, `i.see.you`, `s2.loli.net`) for thumbnails.
+- **Network access**: Connects only to `https://s.ee`, S.EE's image CDNs (`files.seeusercontent.com`, `i.see.you`, `s2.loli.net`) for thumbnails, and `https://esm.sh` to load pinned runtime libraries.
 - **Optional file manager action**: The **Share via S.EE** right-click action can be enabled or disabled anytime in Metrix.Bar dashboard settings.
 
 ## License

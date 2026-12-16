@@ -16,17 +16,24 @@ const BRAND_CHART_DARK = "#00bb7f";
 interface DarkQuery {
   matches: boolean;
   addEventListener?: (type: "change", listener: () => void) => void;
+  removeEventListener?: (type: "change", listener: () => void) => void;
 }
 
 let darkQuery: DarkQuery | null | undefined;
+const onThemeChange = () => $metrix.invalidate();
 
 export function prefersDark(): boolean {
   if (darkQuery === undefined) {
     const media = (globalThis as { matchMedia?: (query: string) => DarkQuery }).matchMedia;
     darkQuery = media ? media("(prefers-color-scheme: dark)") : null;
-    darkQuery?.addEventListener?.("change", () => $metrix.invalidate());
+    darkQuery?.addEventListener?.("change", onThemeChange);
   }
   return darkQuery?.matches ?? true;
+}
+
+export function stopThemeWatch(): void {
+  darkQuery?.removeEventListener?.("change", onThemeChange);
+  darkQuery = undefined;
 }
 
 export const brand = () => (prefersDark() ? BRAND_DARK : BRAND_LIGHT);
@@ -36,6 +43,8 @@ export const brandFill = () => (prefersDark() ? BRAND_CHART_DARK : BRAND_LIGHT);
 export const brandButtonBg = brand;
 export const brandButtonInk = () => (prefersDark() ? "#052e24" : "#ffffff");
 export const muted = () => (prefersDark() ? "#adbfba" : "#53665e");
+export const danger = () => (prefersDark() ? "#ff847d" : "#b42318");
+export const warning = () => (prefersDark() ? "#f6c453" : "#9a5b00");
 export const paper = () => (prefersDark() ? "#101816" : "#f4f8f7");
 export const card = () => (prefersDark() ? "#192421" : "#ffffff");
 export const rule = () => (prefersDark() ? "#31423c" : "#d8e4df");

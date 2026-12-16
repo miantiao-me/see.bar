@@ -19,12 +19,12 @@ function barArtifact(): Plugin {
 }
 
 const EXTERNALS: Record<string, string> = {
-  destr: "https://esm.sh/destr@2.0.5",
+  destr: "https://esm.sh/destr@2.0.5?bundle&target=es2022",
   "es-toolkit": "https://esm.sh/es-toolkit@1.53.1?bundle&target=es2022",
-  mrmime: "https://esm.sh/mrmime@2.0.1",
-  "pretty-bytes": "https://esm.sh/pretty-bytes@7.2.0",
-  ufo: "https://esm.sh/ufo@1.6.4",
-  uqr: "https://esm.sh/uqr@0.1.3",
+  mrmime: "https://esm.sh/mrmime@2.0.1?bundle&target=es2022",
+  "pretty-bytes": "https://esm.sh/pretty-bytes@7.2.0?bundle&target=es2022",
+  ufo: "https://esm.sh/ufo@1.6.4?bundle&target=es2022",
+  uqr: "https://esm.sh/uqr@0.1.3?bundle&target=es2022",
 };
 
 export default defineConfig({
@@ -38,9 +38,21 @@ export default defineConfig({
     },
     lib: { entry: "src/index.ts", formats: ["es"], fileName: "worker" },
   },
-  fmt: { ignorePatterns: ["dist/**", "AGENTS.md", "LICENSE", "THIRD_PARTY_NOTICES.txt"] },
+  fmt: {
+    sortImports: { newlinesBetween: false },
+    sortTailwindcss: {},
+    ignorePatterns: ["dist/**", "AGENTS.md", "LICENSE"],
+  },
   lint: {
-    options: { typeAware: true, typeCheck: true },
+    plugins: ["unicorn", "typescript", "oxc", "react", "promise", "import", "jsx-a11y", "vitest"],
+    categories: { correctness: "error" },
+    rules: { "import/no-cycle": "error", "typescript/return-await": "error" },
+    options: {
+      typeAware: true,
+      typeCheck: true,
+      denyWarnings: true,
+      reportUnusedDisableDirectives: "error",
+    },
     ignorePatterns: ["dist/**"],
   },
   test: {

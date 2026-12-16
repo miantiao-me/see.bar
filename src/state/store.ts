@@ -8,6 +8,7 @@ import {
   type Usage,
 } from "../api/see.ts";
 import { t, type Lang } from "../config/i18n.ts";
+import { validURL } from "../domain/payload.ts";
 import {
   COPY_FORMATS,
   type CopyFormat,
@@ -178,6 +179,7 @@ export const store = {
   inflight: null as AbortController | null,
   refreshJob: null as Promise<void> | null,
   composerAbort: null as AbortController | null,
+  activeRequests: new Set<AbortController>(),
   toastTimer: null as ReturnType<typeof setTimeout> | null,
 };
 
@@ -249,6 +251,11 @@ export function setQrFor(url: string): void {
   $metrix.invalidate();
 }
 
+export function openQrFor(url: string): void {
+  store.qrFor = url;
+  $metrix.invalidate();
+}
+
 export function setConfirmDelete(target: ShareItem | null): void {
   store.confirmDelete = target;
   $metrix.invalidate();
@@ -271,7 +278,9 @@ export function bumpClipboardEpoch(): void {
 }
 
 export function openUrl(url: string): void {
-  $metrix.openURL(url);
+  const safe = validURL(url);
+  if (!safe) return;
+  $metrix.openURL(safe);
 }
 
 let desiredShortcut = "";

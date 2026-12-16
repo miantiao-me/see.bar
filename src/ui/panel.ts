@@ -3,6 +3,7 @@ import {
   SEE_SVG,
   SITE_URL,
   brand,
+  danger,
   muted,
   brandBar,
   brandButtonBg,
@@ -11,7 +12,7 @@ import {
   rule,
   brandFill,
   brandTint,
-  prefersDark,
+  warning,
   type IconName,
 } from "../config/theme.ts";
 import { SUPPORTED_TRANSFER_FORMATS, type TransferDropEvent } from "../domain/payload.ts";
@@ -93,7 +94,7 @@ function header(): VNode {
     store.panelState.mode === "window" && (store.support.topmost || store.panelState.alwaysOnTop);
   const busy = isRefreshing();
   const toast = store.toast;
-  const tone = toast?.tone === "error" ? (prefersDark() ? "#ff958c" : "#b42318") : brand();
+  const tone = toast?.tone === "error" ? danger() : brand();
   return h(
     "Column",
     { key: "header", tw: "shrink-0" },
@@ -111,7 +112,7 @@ function header(): VNode {
             ),
             T(toast.text, {
               role: "status",
-              tooltip: toast.text,
+              ...(toast.text.length > 24 ? { tooltip: toast.text } : {}),
               textColor: tone,
               tw: "flex-1 min-w-0 text-[12px] font-medium truncate",
             }),
@@ -279,7 +280,7 @@ function quickShareBar(): VNode {
       ),
     ),
     state.kind === "idle" && state.error
-      ? T(state.error, { tw: "px-1 text-[11px] text-danger", wrap: true })
+      ? T(state.error, { textColor: danger(), tw: "px-1 text-[11px]", wrap: true })
       : null,
     done
       ? h(
@@ -445,7 +446,7 @@ function overviewSection(): VNode {
                 letterSpacing: -0.2,
               }),
               T(cell.sub || " ", {
-                tooltip: cell.sub,
+                ...(cell.sub && cell.sub.length > 14 ? { tooltip: cell.sub } : {}),
                 textColor: muted(),
                 tw: "text-[10.5px] text-textMuted tabular-nums truncate",
               }),
@@ -676,7 +677,8 @@ function sharesSection(): VNode {
     ),
     hasListErrors
       ? T(tr("部分记录未更新，请刷新重试", "Some records are unavailable. Refresh to retry."), {
-          tw: "px-4 text-[11px] text-warning",
+          textColor: warning(),
+          tw: "px-4 text-[11px]",
           wrap: true,
         })
       : null,
@@ -730,7 +732,12 @@ function deleteDialog(target: ShareItem): VNode {
         borderWidth: 1,
         tw: "w-[320px] p-4 gap-2 rounded-xl shadow-lg",
       },
-      T(title, { tw: "text-[15px] font-semibold", wrap: true, maxLines: 2, tooltip: title }),
+      T(title, {
+        tw: "text-[15px] font-semibold",
+        wrap: true,
+        maxLines: 2,
+        ...(title.length > 36 ? { tooltip: title } : {}),
+      }),
       T(
         tr(
           "该记录将从 S.EE 永久删除，已分享的链接会立即失效。",
@@ -771,7 +778,10 @@ export function shell(): VNode {
     "CmdOrCtrl+2": () => setRange("month"),
     "CmdOrCtrl+O": () => pickFiles(),
     ...(store.support.paste ? { "CmdOrCtrl+V": () => shareClipboard({ preferPaste: true }) } : {}),
+    ...(store.qrFor ? { Escape: () => setQrFor("") } : {}),
   };
+
+  const bannerColor = banner ? (banner.tone === "danger" ? danger() : warning()) : "";
 
   return h(
     "Column",
@@ -796,9 +806,10 @@ export function shell(): VNode {
                   key: "status-banner",
                   tw: "items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-surface",
                 },
-                Icon("alert", 14, banner.tone === "danger" ? "#dc5056" : "#c28024"),
+                Icon("alert", 14, bannerColor),
                 T(banner.text, {
-                  tw: `flex-1 min-w-0 text-[11.5px] ${banner.tone === "danger" ? "text-[#dc5056]" : "text-[#c28024]"}`,
+                  textColor: bannerColor,
+                  tw: "flex-1 min-w-0 text-[11.5px]",
                   wrap: true,
                 }),
               )

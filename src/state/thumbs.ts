@@ -14,6 +14,7 @@ const THUMB_ORIGINS = new Set([
 
 export const thumbs = new Map<string, string | null>();
 let enriching = false;
+let enrichTimer: ReturnType<typeof setTimeout> | null = null;
 let generation = 0;
 
 // Scoped per-render tracking closed inside renderWithThumbs(); never mutated externally.
@@ -65,7 +66,11 @@ export function visibleThumbUrls(): Set<string> {
     }
   };
   if (store.listTab === "recent") collect(shares.slice(0, 25));
-  if ($metrix.outputs?.()?.notch === "expanded" && urls.size < THUMB_MAX) {
+  if (
+    $metrix.platform !== "linux" &&
+    $metrix.outputs?.()?.notch === "expanded" &&
+    urls.size < THUMB_MAX
+  ) {
     collect(shares.slice(0, 3));
   }
   return urls;
@@ -96,6 +101,11 @@ export function takeThumb(shareUrl: string): string | null {
 
 export function resetThumbs(): void {
   generation++;
+  if (enrichTimer) {
+    clearTimeout(enrichTimer);
+    enrichTimer = null;
+  }
+  enriching = false;
   thumbs.clear();
 }
 
@@ -107,7 +117,10 @@ export function scheduleThumbEnrich(): void {
   if (enriching || !store.support.image || !$metrix.image?.load) return;
   if (!visibleThumbUrls().size) return;
   enriching = true;
-  setTimeout(() => void enrichRemoteThumbnails(), 0);
+  enrichTimer = setTimeout(() => {
+    enrichTimer = null;
+    void enrichRemoteThumbnails();
+  }, 0);
 }
 
 export async function enrichRemoteThumbnails(): Promise<void> {

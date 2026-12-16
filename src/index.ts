@@ -1,5 +1,6 @@
 import { readToken } from "./api/see.ts";
 import { initLanguage, resolveLang, type WorkerEnv } from "./config/i18n.ts";
+import { stopThemeWatch } from "./config/theme.ts";
 import { refresh, setToken, stop } from "./state/account.ts";
 import {
   handleSelectionAction,
@@ -33,12 +34,15 @@ export async function scheduled(env: WorkerEnv): Promise<void> {
 export function render(env: WorkerEnv) {
   setLang(resolveLang(env));
   syncInputs(env.inputs);
-  return renderWithThumbs(() => ({
-    tray: trayView(),
-    panel: panelView(),
-    notch: notchView(),
-    widget: widgetView(),
-  }));
+  return renderWithThumbs(() => {
+    const notch = $metrix.platform === "linux" ? undefined : notchView();
+    return {
+      tray: trayView(),
+      panel: panelView(),
+      ...(notch ? { notch } : {}),
+      widget: widgetView(),
+    };
+  });
 }
 
 export async function event(name: string, payload?: Record<string, unknown>): Promise<void> {
@@ -49,6 +53,7 @@ export async function event(name: string, payload?: Record<string, unknown>): Pr
         return;
       case "stop":
         stop();
+        stopThemeWatch();
         await syncShortcut("");
         return;
       case "collapse":
@@ -66,7 +71,9 @@ export async function event(name: string, payload?: Record<string, unknown>): Pr
     return;
   }
   if (name === "outputs") {
-    if (store.token && $metrix.outputs?.()?.notch === "expanded") scheduleThumbEnrich();
+    if (store.token && $metrix.platform !== "linux" && $metrix.outputs?.()?.notch === "expanded") {
+      scheduleThumbEnrich();
+    }
     $metrix.invalidate();
     return;
   }

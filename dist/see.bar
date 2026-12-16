@@ -1,4 +1,4 @@
-<bar protocol-version="0" min-app-version="0.4.3" id="see" title="S.EE" version="0.4.0" description="Track S.EE usage and share short links, text, and files from the menu bar, notch, or right-click." icon="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%0A%20%20%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2386efac%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%232dd4bf%22%2F%3E%0A%20%20%3C%2FlinearGradient%3E%3C%2Fdefs%3E%0A%20%20%3Cpath%20d%3D%22M12%202C7.55%202%204.55%205.4%204.35%2010.4%209.35%2010.2%2012%207.55%2012%202Z%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M22%2012c0-4.45-3.4-7.45-8.4-7.65C13.8%209.35%2016.45%2012%2022%2012Z%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M12%2022c4.45%200%207.45-3.4%207.65-8.4-5%20.2-7.65%202.85-7.65%208.4Z%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M2%2012c0%204.45%203.4%207.45%208.4%207.65C10.2%2014.65%207.55%2012%202%2012Z%22%20fill%3D%22url(%23g)%22%2F%3E%0A%3C%2Fsvg%3E" category="utilities" refresh="5m" material="solid" open-mode="flyout" window-style="standard" widget="true" notch="true" homepage="https://github.com/miantiao-me/see.bar" license="Apache-2.0">
+<bar protocol-version="0" min-app-version="0.4.7" id="see" title="S.EE" version="0.4.1" description="Track S.EE usage and share short links, text, and files from the menu bar, notch, or right-click." icon="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%0A%20%20%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2386efac%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%232dd4bf%22%2F%3E%0A%20%20%3C%2FlinearGradient%3E%3C%2Fdefs%3E%0A%20%20%3Cpath%20d%3D%22M12%202C7.55%202%204.55%205.4%204.35%2010.4%209.35%2010.2%2012%207.55%2012%202Z%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M22%2012c0-4.45-3.4-7.45-8.4-7.65C13.8%209.35%2016.45%2012%2022%2012Z%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M12%2022c4.45%200%207.45-3.4%207.65-8.4-5%20.2-7.65%202.85-7.65%208.4Z%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M2%2012c0%204.45%203.4%207.45%208.4%207.65C10.2%2014.65%207.55%2012%202%2012Z%22%20fill%3D%22url(%23g)%22%2F%3E%0A%3C%2Fsvg%3E" category="utilities" refresh="5m" material="solid" open-mode="flyout" window-style="standard" widget="true" notch="true" homepage="https://github.com/miantiao-me/see.bar" license="Apache-2.0">
   <locale lang="zh-Hans" description="查看 S.EE 统计与用量，通过菜单栏、刘海屏或右键快速分享短链、文本与文件。" />
   <permissions>
     <network origin="https://s.ee" />
@@ -81,12 +81,12 @@ Data
 - 4 MiB 以内文件直传，更大文件通过 TUS 流式分块上传，无需整文件读入内存。
 - API 令牌仅发送至 https://s.ee，不会写入本地存储。]]></locale>
   </docs>
-  <script apis="app background clipboard crypto desktop-capture dialog image intl localStorage match-media notification share shell shortcut"><![CDATA[import { lookup } from "https://esm.sh/mrmime@2.0.1";
-import { hasProtocol, joinURL, parseURL, withoutProtocol } from "https://esm.sh/ufo@1.6.4";
+  <script apis="app background clipboard crypto desktop-capture dialog image intl localStorage match-media notification share shell shortcut"><![CDATA[import { lookup } from "https://esm.sh/mrmime@2.0.1?bundle&target=es2022";
+import { hasProtocol, joinURL, parseURL, withoutProtocol } from "https://esm.sh/ufo@1.6.4?bundle&target=es2022";
 import { clamp, escape, maxBy, orderBy, sumBy, uniq } from "https://esm.sh/es-toolkit@1.53.1?bundle&target=es2022";
-import prettyBytes from "https://esm.sh/pretty-bytes@7.2.0";
-import { safeDestr } from "https://esm.sh/destr@2.0.5";
-import { renderSVG } from "https://esm.sh/uqr@0.1.3";
+import prettyBytes from "https://esm.sh/pretty-bytes@7.2.0?bundle&target=es2022";
+import { safeDestr } from "https://esm.sh/destr@2.0.5?bundle&target=es2022";
+import { renderSVG } from "https://esm.sh/uqr@0.1.3?bundle&target=es2022";
 // src/config/i18n.ts
 function isZhLocale(locale) {
 	return /^zh(?:$|[-_](?:hans|cn|sg|hant|tw|hk|mo))/i.test(locale.trim());
@@ -104,13 +104,16 @@ function detectLanguage() {
 }
 var appLang = detectLanguage();
 async function initLanguage() {
-	if (await $metrix.caniuse?.("app.locale")) {
-		const next = isZhLocale(await $metrix.system("app.locale")) ? "zh" : "en";
-		if (next !== appLang) {
-			appLang = next;
-			$metrix.invalidate();
+	try {
+		if (await $metrix.caniuse?.("app.locale")) {
+			const locale = await $metrix.system("app.locale");
+			const next = typeof locale === "string" && isZhLocale(locale) ? "zh" : "en";
+			if (next !== appLang) {
+				appLang = next;
+				$metrix.invalidate();
+			}
 		}
-	}
+	} catch {}
 }
 function resolveLang(env) {
 	const value = env.inputs.lang;
@@ -121,6 +124,9 @@ function t(lang, zh, en) {
 }
 // src/api/see.ts
 var API_BASE = "https://s.ee/api/v1";
+var API_ORIGIN = "https://s.ee";
+var API_TIMEOUT_MS = 15e3;
+var TUS_CHUNK_TIMEOUT_MS = 45e3;
 var MiB = 1048576;
 1024 * MiB;
 4 * MiB;
@@ -162,15 +168,66 @@ function listOf(data) {
 	const items = data?.items;
 	return Array.isArray(items) ? items : [];
 }
-async function api(token, lang, path, init = {}) {
+function waitWithSignal(ms, signal) {
+	if (signal?.aborted) return Promise.reject(signal.reason);
+	return new Promise((resolve, reject) => {
+		const onAbort = () => {
+			clearTimeout(timer);
+			reject(signal.reason);
+		};
+		const timer = setTimeout(() => {
+			signal?.removeEventListener("abort", onAbort);
+			resolve();
+		}, ms);
+		signal?.addEventListener("abort", onAbort, { once: true });
+	});
+}
+async function fetchWithTimeout(url, init = {}, timeoutMs = API_TIMEOUT_MS, lang = "en") {
+	init.signal?.throwIfAborted();
+	const timeoutController = new AbortController();
+	let timedOut = false;
+	const signal = init.signal ? AbortSignal.any([init.signal, timeoutController.signal]) : timeoutController.signal;
+	const timer = setTimeout(() => {
+		timedOut = true;
+		timeoutController.abort();
+	}, timeoutMs);
+	try {
+		const response = await fetch(url, {
+			...init,
+			signal
+		});
+		const body = await response.arrayBuffer();
+		return new Response(body.byteLength ? body : null, {
+			status: response.status,
+			statusText: response.statusText,
+			headers: response.headers
+		});
+	} catch (error) {
+		if (timedOut && !init.signal?.aborted) throw new SeeError(t(lang, "请求超时，请稍后重试", "Request timed out; try again"), 408);
+		throw error;
+	} finally {
+		clearTimeout(timer);
+	}
+}
+function resolveTusUploadUrl(raw, lang) {
+	const candidate = hasProtocol(raw) ? raw : joinURL(API_ORIGIN, raw);
+	try {
+		const parsed = new URL(candidate);
+		if (parsed.origin !== "https://s.ee" || parsed.username || parsed.password) throw new Error("cross-origin");
+		return parsed.href;
+	} catch {
+		throw new SeeError(t(lang, "上传地址无效", "Invalid upload URL"));
+	}
+}
+async function api(token, lang, path, init = {}, timeoutMs = API_TIMEOUT_MS) {
 	if (!token) throw new SeeError(t(lang, "缺少 API 令牌", "Missing API token"));
 	const headers = new Headers(init.headers);
 	headers.set("Authorization", token);
 	if (!(typeof FormData !== "undefined" && init.body instanceof FormData) && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
-	const res = await fetch(API_BASE + path, {
+	const res = await fetchWithTimeout(API_BASE + path, {
 		...init,
 		headers
-	});
+	}, timeoutMs, lang);
 	if (res.status === 401 || res.status === 403) throw new SeeError(t(lang, "令牌无效或已过期，请在设置中更新", "Token invalid or expired; update in settings"), res.status);
 	const body = await res.json().catch(() => null);
 	const code = Number(body?.code);
@@ -182,7 +239,7 @@ async function getApi(token, lang, path, init = {}) {
 		return await api(token, lang, path, init);
 	} catch (error) {
 		if (error instanceof SeeError && error.code === 429) {
-			await new Promise((resolve) => setTimeout(resolve, 900));
+			await waitWithSignal(900, init.signal ?? void 0);
 			return api(token, lang, path, init);
 		}
 		throw error;
@@ -210,26 +267,31 @@ function createTextShare(token, lang, params, signal) {
 		})
 	});
 }
-async function deleteShortUrl(token, lang, domain, slug) {
+async function deleteShortUrl(token, lang, domain, slug, signal) {
 	await api(token, lang, "/shorten", {
 		method: "DELETE",
+		signal,
 		body: JSON.stringify({
 			domain,
 			slug
 		})
 	});
 }
-async function deleteTextShare(token, lang, domain, slug) {
+async function deleteTextShare(token, lang, domain, slug, signal) {
 	await api(token, lang, "/text", {
 		method: "DELETE",
+		signal,
 		body: JSON.stringify({
 			domain,
 			slug
 		})
 	});
 }
-async function deleteFile(token, lang, hash) {
-	await api(token, lang, `/file/delete/${encodeURIComponent(hash)}`, { method: "GET" });
+async function deleteFile(token, lang, hash, signal) {
+	await api(token, lang, `/file/delete/${encodeURIComponent(hash)}`, {
+		method: "GET",
+		signal
+	});
 }
 /** Reads `[offset, offset + length)` from a FileSource in <= 1 MiB host slices. */
 async function readSlice(source, offset, length, signal, lang = "en") {
@@ -273,7 +335,7 @@ async function uploadStreaming(token, lang, source, options, onBytes, signal) {
 			method: "POST",
 			body: form,
 			signal
-		});
+		}, TUS_CHUNK_TIMEOUT_MS);
 		onBytes(source.size);
 		return {
 			url: fileShareUrl(uploaded),
@@ -298,7 +360,7 @@ async function uploadStreaming(token, lang, source, options, onBytes, signal) {
 			file: session.existing_file
 		};
 	}
-	const uploadUrl = hasProtocol(session.upload_url) ? session.upload_url : joinURL("https://s.ee", session.upload_url);
+	const uploadUrl = resolveTusUploadUrl(session.upload_url, lang);
 	try {
 		let offset = 0;
 		while (offset < source.size) {
@@ -307,7 +369,7 @@ async function uploadStreaming(token, lang, source, options, onBytes, signal) {
 			if (!chunk.byteLength) throw new SeeError(t(lang, "文件读取中断", "File read interrupted"));
 			const body = new Uint8Array(chunk.byteLength);
 			body.set(chunk);
-			const res = await fetch(uploadUrl, {
+			const res = await fetchWithTimeout(uploadUrl, {
 				method: "PATCH",
 				headers: {
 					Authorization: token,
@@ -317,7 +379,7 @@ async function uploadStreaming(token, lang, source, options, onBytes, signal) {
 				},
 				body,
 				signal
-			});
+			}, TUS_CHUNK_TIMEOUT_MS, lang);
 			if (!res.ok) throw new SeeError(`${t(lang, "上传失败", "Upload failed")} (${res.status})`, res.status);
 			offset += chunk.byteLength;
 			onBytes(chunk.byteLength);
@@ -332,15 +394,101 @@ async function uploadStreaming(token, lang, source, options, onBytes, signal) {
 			file: done.file
 		};
 	} catch (error) {
-		fetch(uploadUrl, {
+		fetchWithTimeout(uploadUrl, {
 			method: "DELETE",
 			headers: {
 				Authorization: token,
 				"Tus-Resumable": "1.0.0"
 			}
-		}).catch(() => void 0);
+		}, API_TIMEOUT_MS, lang).catch(() => void 0);
 		throw error;
 	}
+}
+// src/config/theme.ts
+var SITE_URL = "https://s.ee";
+var BRAND_LIGHT = "#047857";
+var BRAND_LIGHT_TINT = "#d1fae5";
+var BRAND_LIGHT_BAR = "#0478571f";
+var BRAND_DARK = "#34d399";
+var BRAND_DARK_TINT = "#34d39926";
+var BRAND_CHART_DARK = "#00bb7f";
+var darkQuery;
+var onThemeChange = () => $metrix.invalidate();
+function prefersDark() {
+	if (darkQuery === void 0) {
+		const media = globalThis.matchMedia;
+		darkQuery = media ? media("(prefers-color-scheme: dark)") : null;
+		darkQuery?.addEventListener?.("change", onThemeChange);
+	}
+	return darkQuery?.matches ?? true;
+}
+function stopThemeWatch() {
+	darkQuery?.removeEventListener?.("change", onThemeChange);
+	darkQuery = void 0;
+}
+var brand = () => prefersDark() ? BRAND_DARK : BRAND_LIGHT;
+var brandTint = () => prefersDark() ? BRAND_DARK_TINT : BRAND_LIGHT_TINT;
+var brandBar = () => prefersDark() ? BRAND_DARK_TINT : BRAND_LIGHT_BAR;
+var brandFill = () => prefersDark() ? BRAND_CHART_DARK : BRAND_LIGHT;
+var brandButtonBg = brand;
+var brandButtonInk = () => prefersDark() ? "#052e24" : "#ffffff";
+var muted = () => prefersDark() ? "#adbfba" : "#53665e";
+var danger = () => prefersDark() ? "#ff847d" : "#b42318";
+var warning = () => prefersDark() ? "#f6c453" : "#9a5b00";
+var paper = () => prefersDark() ? "#101816" : "#f4f8f7";
+var card = () => prefersDark() ? "#192421" : "#ffffff";
+var rule = () => prefersDark() ? "#31423c" : "#d8e4df";
+var ICON_NAMES = {
+	expand: "ri:expand-up-down-line",
+	collapse: "ri:contract-up-down-line",
+	refresh: "ri:refresh-line",
+	settings: "ri:settings-3-line",
+	trash: "ri:delete-bin-line",
+	external: "ri:external-link-line",
+	upload: "ri:upload-cloud-2-line",
+	link: "ri:link",
+	text: "ri:file-text-line",
+	code: "ri:code-s-slash-line",
+	markdown: "ri:markdown-line",
+	file: "ri:file-line",
+	fileImage: "ri:image-line",
+	fileVideo: "ri:film-line",
+	fileAudio: "ri:music-2-line",
+	filePdf: "ri:file-pdf-2-line",
+	fileZip: "ri:file-zip-line",
+	copy: "ri:file-copy-line",
+	check: "ri:check-line",
+	checkCircle: "ri:checkbox-circle-line",
+	alert: "ri:error-warning-line",
+	info: "ri:information-line",
+	warning: "ri:alert-line",
+	close: "ri:close-line",
+	closeCircle: "ri:close-circle-line",
+	share: "ri:share-line",
+	clipboard: "ri:clipboard-line",
+	qr: "ri:qr-code-line",
+	crop: "ri:crop-line",
+	pin: "ri:pushpin-line",
+	pinFill: "ri:pushpin-fill",
+	lock: "ri:lock-fill",
+	unlock: "ri:lock-unlock-line",
+	barChart: "ri:bar-chart-2-line"
+};
+var SEE_SVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path fill=\"currentColor\" d=\"M12 2C7.55 2 4.55 5.4 4.35 10.4 9.35 10.2 12 7.55 12 2ZM22 12c0-4.45-3.4-7.45-8.4-7.65C13.8 9.35 16.45 12 22 12ZM12 22c4.45 0 7.45-3.4 7.65-8.4-5 .2-7.65 2.85-7.65 8.4ZM2 12c0 4.45 3.4 7.45 8.4 7.65C10.2 14.65 7.55 12 2 12Z\"/></svg>";
+function progressRingSvg(value) {
+	const circumference = 50.265;
+	const amount = Math.min(1, Math.max(0, value)) * circumference;
+	return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" opacity=".32" stroke-width="2.2"/>${amount > 0 ? `<circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="${amount.toFixed(2)} ${circumference}" transform="rotate(-90 10 10)"/>` : ""}</svg>`;
+}
+function fileIconName(mime) {
+	if (!mime) return "file";
+	if (mime.startsWith("image/")) return "fileImage";
+	if (mime.startsWith("video/")) return "fileVideo";
+	if (mime.startsWith("audio/")) return "fileAudio";
+	if (mime === "application/pdf") return "filePdf";
+	if (/zip|gzip|tar|7z|rar/.test(mime)) return "fileZip";
+	if (/^text\/|json|xml|yaml/.test(mime)) return "text";
+	return "file";
 }
 // src/domain/stats.ts
 var RANGES = ["today", "month"];
@@ -600,519 +748,6 @@ function buildDailyActivity(links, texts, files, days = 14, now = Date.now()) {
 function canDeleteShare(share) {
 	return share.kind === "file" ? Boolean(share.hash) : Boolean(share.domain && share.slug);
 }
-var RANGE_KEY = "see.range";
-var TAB_KEY$1 = "see.tab";
-var FORMAT_KEY = "see.format";
-function readStored(key, fallback) {
-	try {
-		const raw = localStorage.getItem(key);
-		return raw ? safeDestr(raw) ?? fallback : fallback;
-	} catch {
-		return fallback;
-	}
-}
-function writeStored(key, value) {
-	try {
-		localStorage.setItem(key, JSON.stringify(value));
-	} catch {}
-}
-function emptyAccount() {
-	return {
-		usage: null,
-		links: [],
-		texts: [],
-		files: [],
-		updatedAt: 0,
-		error: "",
-		listErrors: {}
-	};
-}
-var store = {
-	lang: "en",
-	token: "",
-	customDomain: "",
-	autoCopy: true,
-	privateDefault: false,
-	privateOverride: null,
-	range: (() => {
-		const saved = readStored(RANGE_KEY, "today");
-		return saved === "today" || saved === "month" ? saved : "today";
-	})(),
-	listExpanded: false,
-	listTab: (() => {
-		const saved = readStored(TAB_KEY$1, "recent");
-		return saved === "recent" || saved === "top" ? saved : "recent";
-	})(),
-	copyFormat: (() => {
-		const saved = readStored(FORMAT_KEY, "url");
-		return saved === "url" || saved === "markdown" || saved === "html" ? saved : "url";
-	})(),
-	account: emptyAccount(),
-	draft: "",
-	composer: {
-		kind: "idle",
-		error: ""
-	},
-	batch: null,
-	dropHover: false,
-	trayHover: false,
-	toast: null,
-	qrFor: "",
-	confirmDelete: null,
-	panelState: {},
-	support: {
-		paste: false,
-		panelTransfer: false,
-		notchTransfer: false,
-		transferDragOver: false,
-		image: false,
-		notify: false,
-		capture: false,
-		topmost: false,
-		share: false
-	},
-	sessionVersion: 0,
-	draftRevision: 0,
-	clipboardEpoch: 0,
-	inflight: null,
-	refreshJob: null,
-	composerAbort: null,
-	toastTimer: null
-};
-var tr = (zh, en) => t(store.lang, zh, en);
-var isRefreshing = () => Boolean(store.refreshJob);
-var isPrivateUpload = () => store.privateOverride ?? store.privateDefault;
-var isStale = () => store.account.updatedAt > 0 && Date.now() - store.account.updatedAt > 6e5;
-function showToast(text, tone = "info") {
-	store.toast = {
-		text,
-		tone
-	};
-	if (store.toastTimer) clearTimeout(store.toastTimer);
-	store.toastTimer = setTimeout(() => {
-		store.toastTimer = null;
-		if (store.toast?.text === text) {
-			store.toast = null;
-			$metrix.invalidate();
-		}
-	}, 3e3);
-	$metrix.invalidate();
-}
-function clearToast() {
-	if (store.toastTimer) {
-		clearTimeout(store.toastTimer);
-		store.toastTimer = null;
-	}
-	if (!store.toast) return;
-	store.toast = null;
-	$metrix.invalidate();
-}
-function requireToken() {
-	if (store.token) return true;
-	showToast(tr("请先在设置中配置 API 令牌", "Configure your API token first"), "error");
-	return false;
-}
-function setLang(value) {
-	store.lang = value;
-}
-function setRange(next) {
-	if (store.range === next) return;
-	store.range = next;
-	writeStored(RANGE_KEY, next);
-	$metrix.invalidate();
-}
-function setCopyFormat(next) {
-	if (store.copyFormat === next) return;
-	store.copyFormat = next;
-	writeStored(FORMAT_KEY, next);
-	$metrix.invalidate();
-}
-function cycleCopyFormat() {
-	setCopyFormat(COPY_FORMATS[(COPY_FORMATS.indexOf(store.copyFormat) + 1) % COPY_FORMATS.length] ?? "url");
-}
-function setPrivateUpload(value) {
-	store.privateOverride = value;
-	$metrix.invalidate();
-}
-function setQrFor(url) {
-	store.qrFor = store.qrFor === url ? "" : url;
-	$metrix.invalidate();
-}
-function setConfirmDelete(target) {
-	store.confirmDelete = target;
-	$metrix.invalidate();
-}
-function setDropHover(over) {
-	if (store.dropHover === over) return;
-	store.dropHover = over;
-	$metrix.invalidate();
-}
-function setTrayHover(over) {
-	if (store.trayHover === over) return;
-	store.trayHover = over;
-	$metrix.invalidate();
-}
-function bumpClipboardEpoch() {
-	store.clipboardEpoch++;
-}
-function openUrl(url) {
-	$metrix.openURL(url);
-}
-var desiredShortcut = "";
-var registeredShortcut = "";
-var syncingShortcut = false;
-async function syncShortcut(next) {
-	desiredShortcut = next.trim();
-	if (syncingShortcut || !$metrix.registerShortcut) return;
-	syncingShortcut = true;
-	try {
-		while (registeredShortcut !== desiredShortcut) {
-			if (registeredShortcut) {
-				await $metrix.unregisterShortcut?.(registeredShortcut);
-				registeredShortcut = "";
-			}
-			const target = desiredShortcut;
-			if (!target) break;
-			try {
-				await $metrix.registerShortcut(target);
-				registeredShortcut = target;
-			} catch {
-				if (target === desiredShortcut) break;
-			}
-		}
-	} catch {} finally {
-		syncingShortcut = false;
-	}
-}
-function syncInputs(inputs) {
-	if (!inputs) return;
-	store.customDomain = normalizeDomain(inputs.domain);
-	store.autoCopy = inputs.auto_copy !== false;
-	if (typeof inputs.private_upload === "boolean" && inputs.private_upload !== store.privateDefault) {
-		store.privateDefault = inputs.private_upload;
-		store.privateOverride = null;
-	}
-	syncShortcut(typeof inputs.captureShortcut === "string" ? inputs.captureShortcut : "");
-}
-async function togglePin() {
-	try {
-		if ($metrix.panel?.setAlwaysOnTop) store.panelState = await $metrix.panel.setAlwaysOnTop(!store.panelState.alwaysOnTop);
-	} catch {}
-	$metrix.invalidate();
-}
-async function initCapabilities(onImageReady) {
-	if (typeof $metrix.caniuse !== "function") return;
-	const results = await Promise.all([
-		"navigator.clipboard.paste",
-		"render.panel.transfer",
-		"render.notch.transfer",
-		"render.transferDragOver",
-		"image.load",
-		"notification",
-		"desktop.captureRegion",
-		"panel.setAlwaysOnTop",
-		"navigator.share"
-	].map((name) => $metrix.caniuse(name).catch(() => false)));
-	store.support.paste = results[0] ?? false;
-	store.support.panelTransfer = results[1] ?? false;
-	store.support.notchTransfer = results[2] ?? false;
-	store.support.transferDragOver = results[3] ?? false;
-	store.support.image = results[4] ?? false;
-	store.support.notify = results[5] ?? false;
-	store.support.capture = results[6] ?? false;
-	store.support.topmost = results[7] ?? false;
-	store.support.share = results[8] ?? false;
-	try {
-		if ($metrix.panel?.state) store.panelState = await $metrix.panel.state();
-	} catch {}
-	if (store.support.image && store.account.files.length) onImageReady?.();
-	$metrix.invalidate();
-}
-// src/state/thumbs.ts
-var THUMB_MAX = 8;
-var THUMB_BYTES = 8 * MiB;
-var THUMB_TYPES = /* @__PURE__ */ new Set([
-	"image/png",
-	"image/jpeg",
-	"image/gif",
-	"image/webp",
-	"image/bmp"
-]);
-var THUMB_ORIGINS = /* @__PURE__ */ new Set([
-	"https://s.ee",
-	"https://files.seeusercontent.com",
-	"https://i.see.you",
-	"https://s2.loli.net"
-]);
-var thumbs = /* @__PURE__ */ new Map();
-var enriching = false;
-var generation = 0;
-var renderContext = null;
-function allowedThumbUrl(raw) {
-	if (!raw) return "";
-	try {
-		const parsed = new URL(raw);
-		return THUMB_ORIGINS.has(parsed.origin) ? parsed.href : "";
-	} catch {
-		return "";
-	}
-}
-function storeThumb(url, src) {
-	if (thumbs.has(url)) thumbs.delete(url);
-	thumbs.set(url, src);
-	let retained = 0;
-	for (const value of thumbs.values()) if (typeof value === "string") retained++;
-	if (retained > THUMB_MAX) {
-		for (const [key, value] of thumbs.entries()) if (typeof value === "string") {
-			thumbs.delete(key);
-			if (--retained <= THUMB_MAX) break;
-		}
-	}
-}
-/** Exact set of image URLs eligible for thumbnail rendering in the current UI state. */
-function visibleThumbUrls() {
-	const urls = /* @__PURE__ */ new Set();
-	if (!store.token || !store.support.image) return urls;
-	const shares = mergeRecentShares(store.account.links, store.account.texts, store.account.files, store.lang);
-	const collect = (list) => {
-		for (const share of list) {
-			if (share.kind !== "file" || !share.url) continue;
-			if (!THUMB_TYPES.has(share.mime || mimeOf(share.title))) continue;
-			urls.add(share.url);
-			if (urls.size >= THUMB_MAX) return;
-		}
-	};
-	if (store.listTab === "recent") collect(shares.slice(0, 25));
-	if ($metrix.outputs?.()?.notch === "expanded" && urls.size < THUMB_MAX) collect(shares.slice(0, 3));
-	return urls;
-}
-/** Wraps a full render pass so unreferenced `metrix-image://` handles are pruned before host eviction. */
-function renderWithThumbs(build) {
-	const ctx = {
-		allowed: visibleThumbUrls(),
-		emitted: /* @__PURE__ */ new Set()
-	};
-	renderContext = ctx;
-	try {
-		return build();
-	} finally {
-		renderContext = null;
-		for (const [url, value] of thumbs.entries()) if (typeof value === "string" && !ctx.emitted.has(url)) thumbs.delete(url);
-	}
-}
-/** Resolves a cached thumbnail handle if allowed in the current render pass and records its usage. */
-function takeThumb(shareUrl) {
-	const src = thumbs.get(shareUrl);
-	if (typeof src !== "string") return null;
-	if (renderContext && !renderContext.allowed.has(shareUrl)) return null;
-	renderContext?.emitted.add(shareUrl);
-	return src;
-}
-function resetThumbs() {
-	generation++;
-	thumbs.clear();
-}
-function dropThumb(url) {
-	thumbs.delete(url);
-}
-function scheduleThumbEnrich() {
-	if (enriching || !store.support.image || !$metrix.image?.load) return;
-	if (!visibleThumbUrls().size) return;
-	enriching = true;
-	setTimeout(() => void enrichRemoteThumbnails(), 0);
-}
-async function enrichRemoteThumbnails() {
-	const gen = generation;
-	try {
-		if (!store.support.image || !$metrix.image?.load) return;
-		const byUrl = /* @__PURE__ */ new Map();
-		for (const item of store.account.files) {
-			const mime = item.mime_type || mimeOf(item.filename);
-			if (!THUMB_TYPES.has(mime)) continue;
-			const shareUrl = fileShareUrl(item);
-			const src = allowedThumbUrl(item.thumb_url) || (num(item.size) <= THUMB_BYTES ? allowedThumbUrl(item.url) : "");
-			if (shareUrl && src && !byUrl.has(shareUrl)) byUrl.set(shareUrl, src);
-		}
-		for (const shareUrl of visibleThumbUrls()) {
-			if (gen !== generation) return;
-			if (thumbs.has(shareUrl)) continue;
-			const src = byUrl.get(shareUrl);
-			if (!src) continue;
-			try {
-				const loaded = await $metrix.image.load(src);
-				if (gen !== generation || !visibleThumbUrls().has(shareUrl)) continue;
-				storeThumb(shareUrl, loaded.src);
-				$metrix.invalidate();
-			} catch {
-				if (gen !== generation) return;
-				storeThumb(shareUrl, null);
-			}
-		}
-	} finally {
-		enriching = false;
-	}
-}
-async function cacheLocalThumb(source, shareUrl) {
-	const gen = generation;
-	if (!store.support.image || !$metrix.image?.load) return;
-	if (!THUMB_TYPES.has(source.mime) || !source.size || source.size > THUMB_BYTES) return;
-	if (!visibleThumbUrls().has(shareUrl)) return;
-	try {
-		const data = source.bytes ?? await source.read({
-			offset: 0,
-			length: source.size
-		});
-		if (gen !== generation || data.byteLength > THUMB_BYTES || !visibleThumbUrls().has(shareUrl)) return;
-		const loaded = await $metrix.image.load(data);
-		if (gen !== generation || !visibleThumbUrls().has(shareUrl)) return;
-		storeThumb(shareUrl, loaded.src);
-		$metrix.invalidate();
-	} catch {}
-}
-// src/state/account.ts
-var TAB_KEY = "see.tab";
-function setListTab(next) {
-	if (store.listTab === next) return;
-	store.listExpanded = false;
-	store.listTab = next;
-	writeStored(TAB_KEY, next);
-	if (next === "recent") scheduleThumbEnrich();
-	$metrix.invalidate();
-}
-function cancelActiveUpload() {
-	if (store.batch && store.batch.phase !== "done") store.batch.controller.abort();
-}
-function stop() {
-	store.inflight?.abort();
-	store.inflight = null;
-	store.refreshJob = null;
-	store.composerAbort?.abort();
-	store.composerAbort = null;
-	clearToast();
-	cancelActiveUpload();
-}
-function setToken(value) {
-	if (store.token === value) return;
-	stop();
-	store.sessionVersion++;
-	store.draftRevision++;
-	store.clipboardEpoch++;
-	store.token = value;
-	store.listExpanded = false;
-	store.account = emptyAccount();
-	store.composer = {
-		kind: "idle",
-		error: ""
-	};
-	store.batch = null;
-	store.qrFor = "";
-	store.confirmDelete = null;
-	resetThumbs();
-}
-async function copyText(value, options = {}) {
-	try {
-		await navigator.clipboard.writeText(value);
-		if (!options.quiet) showToast(options.toastMessage ?? tr("已复制", "Copied"), "success");
-		return true;
-	} catch {
-		if (!options.quiet) showToast(tr("复制失败，请重试", "Couldn't copy"), "error");
-		return false;
-	}
-}
-function copyShare(share, format = store.copyFormat) {
-	return copyText(formatShare(format, share), { toastMessage: format === "url" ? tr("已复制链接", "Link copied") : tr(`已复制 ${format.toUpperCase()}`, `Copied as ${format.toUpperCase()}`) });
-}
-async function notifyBackground(title, body) {
-	if (!store.support.notify) return;
-	let visible = $metrix.outputs?.()?.notch === "expanded";
-	try {
-		visible ||= Boolean((await $metrix.panel?.state())?.open);
-	} catch {}
-	if (visible) return;
-	try {
-		const note = new Notification(title, {
-			body,
-			tag: "see-bar"
-		});
-		note.onclick = () => void $metrix.panel?.open().catch(() => void 0);
-	} catch {}
-}
-function refresh() {
-	if (store.refreshJob) return store.refreshJob;
-	if (!store.token) return Promise.resolve();
-	const controller = new AbortController();
-	const access = store.token;
-	const version = store.sessionVersion;
-	store.inflight = controller;
-	$metrix.invalidate();
-	const job = (async () => {
-		for (const target of [
-			"usage",
-			"links",
-			"texts",
-			"files"
-		]) {
-			if (controller.signal.aborted || version !== store.sessionVersion) return;
-			try {
-				const data = await getApi(access, store.lang, target === "usage" ? "/usage" : `/${target}?page=1`, { signal: controller.signal });
-				if (controller.signal.aborted || version !== store.sessionVersion) return;
-				if (target === "usage") {
-					store.account.usage = data;
-					store.account.updatedAt = Date.now();
-					store.account.error = "";
-				} else {
-					if (target === "links") store.account.links = listOf(data);
-					if (target === "texts") store.account.texts = listOf(data);
-					if (target === "files") {
-						store.account.files = listOf(data);
-						scheduleThumbEnrich();
-					}
-					delete store.account.listErrors[target];
-				}
-			} catch (error) {
-				if (controller.signal.aborted || version !== store.sessionVersion) return;
-				const msg = errorText(error);
-				if (target === "usage") store.account.error = msg;
-				else store.account.listErrors[target] = msg;
-			}
-			if (target !== "files") await new Promise((resolve) => setTimeout(resolve, 100));
-		}
-	})().finally(() => {
-		if (store.inflight === controller) {
-			store.inflight = null;
-			store.refreshJob = null;
-			$metrix.invalidate();
-		}
-	});
-	store.refreshJob = job;
-	return job;
-}
-async function deleteShare(share) {
-	if (!store.token || !canDeleteShare(share)) return;
-	const version = store.sessionVersion;
-	try {
-		if (share.kind === "link") {
-			await deleteShortUrl(store.token, store.lang, share.domain, share.slug);
-			if (version !== store.sessionVersion) return;
-			store.account.links = store.account.links.filter((item) => !(item.domain === share.domain && item.slug === share.slug));
-		} else if (share.kind === "text") {
-			await deleteTextShare(store.token, store.lang, share.domain, share.slug);
-			if (version !== store.sessionVersion) return;
-			store.account.texts = store.account.texts.filter((item) => !(item.domain === share.domain && item.slug === share.slug));
-		} else {
-			await deleteFile(store.token, store.lang, share.hash);
-			if (version !== store.sessionVersion) return;
-			store.account.files = store.account.files.filter((item) => item.hash !== share.hash);
-			dropThumb(share.url);
-		}
-		if (store.qrFor === share.url) store.qrFor = "";
-		showToast(tr("已删除", "Deleted"), "success");
-		refresh();
-	} catch (error) {
-		if (version !== store.sessionVersion) return;
-		showToast(errorText(error), "error");
-	}
-}
 // src/domain/payload.ts
 var SUPPORTED_TRANSFER_FORMATS = [
 	"application/x-mygo-file-list",
@@ -1226,6 +861,546 @@ async function readClipboardItems(items) {
 		}
 		return reps;
 	}));
+}
+var RANGE_KEY = "see.range";
+var TAB_KEY$1 = "see.tab";
+var FORMAT_KEY = "see.format";
+function readStored(key, fallback) {
+	try {
+		const raw = localStorage.getItem(key);
+		return raw ? safeDestr(raw) ?? fallback : fallback;
+	} catch {
+		return fallback;
+	}
+}
+function writeStored(key, value) {
+	try {
+		localStorage.setItem(key, JSON.stringify(value));
+	} catch {}
+}
+function emptyAccount() {
+	return {
+		usage: null,
+		links: [],
+		texts: [],
+		files: [],
+		updatedAt: 0,
+		error: "",
+		listErrors: {}
+	};
+}
+var store = {
+	lang: "en",
+	token: "",
+	customDomain: "",
+	autoCopy: true,
+	privateDefault: false,
+	privateOverride: null,
+	range: (() => {
+		const saved = readStored(RANGE_KEY, "today");
+		return saved === "today" || saved === "month" ? saved : "today";
+	})(),
+	listExpanded: false,
+	listTab: (() => {
+		const saved = readStored(TAB_KEY$1, "recent");
+		return saved === "recent" || saved === "top" ? saved : "recent";
+	})(),
+	copyFormat: (() => {
+		const saved = readStored(FORMAT_KEY, "url");
+		return saved === "url" || saved === "markdown" || saved === "html" ? saved : "url";
+	})(),
+	account: emptyAccount(),
+	draft: "",
+	composer: {
+		kind: "idle",
+		error: ""
+	},
+	batch: null,
+	dropHover: false,
+	trayHover: false,
+	toast: null,
+	qrFor: "",
+	confirmDelete: null,
+	panelState: {},
+	support: {
+		paste: false,
+		panelTransfer: false,
+		notchTransfer: false,
+		transferDragOver: false,
+		image: false,
+		notify: false,
+		capture: false,
+		topmost: false,
+		share: false
+	},
+	sessionVersion: 0,
+	draftRevision: 0,
+	clipboardEpoch: 0,
+	inflight: null,
+	refreshJob: null,
+	composerAbort: null,
+	activeRequests: /* @__PURE__ */ new Set(),
+	toastTimer: null
+};
+var tr = (zh, en) => t(store.lang, zh, en);
+var isRefreshing = () => Boolean(store.refreshJob);
+var isPrivateUpload = () => store.privateOverride ?? store.privateDefault;
+var isStale = () => store.account.updatedAt > 0 && Date.now() - store.account.updatedAt > 6e5;
+function showToast(text, tone = "info") {
+	store.toast = {
+		text,
+		tone
+	};
+	if (store.toastTimer) clearTimeout(store.toastTimer);
+	store.toastTimer = setTimeout(() => {
+		store.toastTimer = null;
+		if (store.toast?.text === text) {
+			store.toast = null;
+			$metrix.invalidate();
+		}
+	}, 3e3);
+	$metrix.invalidate();
+}
+function clearToast() {
+	if (store.toastTimer) {
+		clearTimeout(store.toastTimer);
+		store.toastTimer = null;
+	}
+	if (!store.toast) return;
+	store.toast = null;
+	$metrix.invalidate();
+}
+function requireToken() {
+	if (store.token) return true;
+	showToast(tr("请先在设置中配置 API 令牌", "Configure your API token first"), "error");
+	return false;
+}
+function setLang(value) {
+	store.lang = value;
+}
+function setRange(next) {
+	if (store.range === next) return;
+	store.range = next;
+	writeStored(RANGE_KEY, next);
+	$metrix.invalidate();
+}
+function setCopyFormat(next) {
+	if (store.copyFormat === next) return;
+	store.copyFormat = next;
+	writeStored(FORMAT_KEY, next);
+	$metrix.invalidate();
+}
+function cycleCopyFormat() {
+	setCopyFormat(COPY_FORMATS[(COPY_FORMATS.indexOf(store.copyFormat) + 1) % COPY_FORMATS.length] ?? "url");
+}
+function setPrivateUpload(value) {
+	store.privateOverride = value;
+	$metrix.invalidate();
+}
+function setQrFor(url) {
+	store.qrFor = store.qrFor === url ? "" : url;
+	$metrix.invalidate();
+}
+function openQrFor(url) {
+	store.qrFor = url;
+	$metrix.invalidate();
+}
+function setConfirmDelete(target) {
+	store.confirmDelete = target;
+	$metrix.invalidate();
+}
+function setDropHover(over) {
+	if (store.dropHover === over) return;
+	store.dropHover = over;
+	$metrix.invalidate();
+}
+function setTrayHover(over) {
+	if (store.trayHover === over) return;
+	store.trayHover = over;
+	$metrix.invalidate();
+}
+function bumpClipboardEpoch() {
+	store.clipboardEpoch++;
+}
+function openUrl(url) {
+	const safe = validURL(url);
+	if (!safe) return;
+	$metrix.openURL(safe);
+}
+var desiredShortcut = "";
+var registeredShortcut = "";
+var syncingShortcut = false;
+async function syncShortcut(next) {
+	desiredShortcut = next.trim();
+	if (syncingShortcut || !$metrix.registerShortcut) return;
+	syncingShortcut = true;
+	try {
+		while (registeredShortcut !== desiredShortcut) {
+			if (registeredShortcut) {
+				await $metrix.unregisterShortcut?.(registeredShortcut);
+				registeredShortcut = "";
+			}
+			const target = desiredShortcut;
+			if (!target) break;
+			try {
+				await $metrix.registerShortcut(target);
+				registeredShortcut = target;
+			} catch {
+				if (target === desiredShortcut) break;
+			}
+		}
+	} catch {} finally {
+		syncingShortcut = false;
+	}
+}
+function syncInputs(inputs) {
+	if (!inputs) return;
+	store.customDomain = normalizeDomain(inputs.domain);
+	store.autoCopy = inputs.auto_copy !== false;
+	if (typeof inputs.private_upload === "boolean" && inputs.private_upload !== store.privateDefault) {
+		store.privateDefault = inputs.private_upload;
+		store.privateOverride = null;
+	}
+	syncShortcut(typeof inputs.captureShortcut === "string" ? inputs.captureShortcut : "");
+}
+async function togglePin() {
+	try {
+		if ($metrix.panel?.setAlwaysOnTop) store.panelState = await $metrix.panel.setAlwaysOnTop(!store.panelState.alwaysOnTop);
+	} catch {}
+	$metrix.invalidate();
+}
+async function initCapabilities(onImageReady) {
+	if (typeof $metrix.caniuse !== "function") return;
+	const results = await Promise.all([
+		"navigator.clipboard.paste",
+		"render.panel.transfer",
+		"render.notch.transfer",
+		"render.transferDragOver",
+		"image.load",
+		"notification",
+		"desktop.captureRegion",
+		"panel.setAlwaysOnTop",
+		"navigator.share"
+	].map((name) => $metrix.caniuse(name).catch(() => false)));
+	store.support.paste = results[0] ?? false;
+	store.support.panelTransfer = results[1] ?? false;
+	store.support.notchTransfer = results[2] ?? false;
+	store.support.transferDragOver = results[3] ?? false;
+	store.support.image = results[4] ?? false;
+	store.support.notify = results[5] ?? false;
+	store.support.capture = results[6] ?? false;
+	store.support.topmost = results[7] ?? false;
+	store.support.share = results[8] ?? false;
+	try {
+		if ($metrix.panel?.state) store.panelState = await $metrix.panel.state();
+	} catch {}
+	if (store.support.image && store.account.files.length) onImageReady?.();
+	$metrix.invalidate();
+}
+// src/state/thumbs.ts
+var THUMB_MAX = 8;
+var THUMB_BYTES = 8 * MiB;
+var THUMB_TYPES = /* @__PURE__ */ new Set([
+	"image/png",
+	"image/jpeg",
+	"image/gif",
+	"image/webp",
+	"image/bmp"
+]);
+var THUMB_ORIGINS = /* @__PURE__ */ new Set([
+	"https://s.ee",
+	"https://files.seeusercontent.com",
+	"https://i.see.you",
+	"https://s2.loli.net"
+]);
+var thumbs = /* @__PURE__ */ new Map();
+var enriching = false;
+var enrichTimer = null;
+var generation = 0;
+var renderContext = null;
+function allowedThumbUrl(raw) {
+	if (!raw) return "";
+	try {
+		const parsed = new URL(raw);
+		return THUMB_ORIGINS.has(parsed.origin) ? parsed.href : "";
+	} catch {
+		return "";
+	}
+}
+function storeThumb(url, src) {
+	if (thumbs.has(url)) thumbs.delete(url);
+	thumbs.set(url, src);
+	let retained = 0;
+	for (const value of thumbs.values()) if (typeof value === "string") retained++;
+	if (retained > THUMB_MAX) {
+		for (const [key, value] of thumbs.entries()) if (typeof value === "string") {
+			thumbs.delete(key);
+			if (--retained <= THUMB_MAX) break;
+		}
+	}
+}
+/** Exact set of image URLs eligible for thumbnail rendering in the current UI state. */
+function visibleThumbUrls() {
+	const urls = /* @__PURE__ */ new Set();
+	if (!store.token || !store.support.image) return urls;
+	const shares = mergeRecentShares(store.account.links, store.account.texts, store.account.files, store.lang);
+	const collect = (list) => {
+		for (const share of list) {
+			if (share.kind !== "file" || !share.url) continue;
+			if (!THUMB_TYPES.has(share.mime || mimeOf(share.title))) continue;
+			urls.add(share.url);
+			if (urls.size >= THUMB_MAX) return;
+		}
+	};
+	if (store.listTab === "recent") collect(shares.slice(0, 25));
+	if ($metrix.platform !== "linux" && $metrix.outputs?.()?.notch === "expanded" && urls.size < THUMB_MAX) collect(shares.slice(0, 3));
+	return urls;
+}
+/** Wraps a full render pass so unreferenced `metrix-image://` handles are pruned before host eviction. */
+function renderWithThumbs(build) {
+	const ctx = {
+		allowed: visibleThumbUrls(),
+		emitted: /* @__PURE__ */ new Set()
+	};
+	renderContext = ctx;
+	try {
+		return build();
+	} finally {
+		renderContext = null;
+		for (const [url, value] of thumbs.entries()) if (typeof value === "string" && !ctx.emitted.has(url)) thumbs.delete(url);
+	}
+}
+/** Resolves a cached thumbnail handle if allowed in the current render pass and records its usage. */
+function takeThumb(shareUrl) {
+	const src = thumbs.get(shareUrl);
+	if (typeof src !== "string") return null;
+	if (renderContext && !renderContext.allowed.has(shareUrl)) return null;
+	renderContext?.emitted.add(shareUrl);
+	return src;
+}
+function resetThumbs() {
+	generation++;
+	if (enrichTimer) {
+		clearTimeout(enrichTimer);
+		enrichTimer = null;
+	}
+	enriching = false;
+	thumbs.clear();
+}
+function dropThumb(url) {
+	thumbs.delete(url);
+}
+function scheduleThumbEnrich() {
+	if (enriching || !store.support.image || !$metrix.image?.load) return;
+	if (!visibleThumbUrls().size) return;
+	enriching = true;
+	enrichTimer = setTimeout(() => {
+		enrichTimer = null;
+		enrichRemoteThumbnails();
+	}, 0);
+}
+async function enrichRemoteThumbnails() {
+	const gen = generation;
+	try {
+		if (!store.support.image || !$metrix.image?.load) return;
+		const byUrl = /* @__PURE__ */ new Map();
+		for (const item of store.account.files) {
+			const mime = item.mime_type || mimeOf(item.filename);
+			if (!THUMB_TYPES.has(mime)) continue;
+			const shareUrl = fileShareUrl(item);
+			const src = allowedThumbUrl(item.thumb_url) || (num(item.size) <= THUMB_BYTES ? allowedThumbUrl(item.url) : "");
+			if (shareUrl && src && !byUrl.has(shareUrl)) byUrl.set(shareUrl, src);
+		}
+		for (const shareUrl of visibleThumbUrls()) {
+			if (gen !== generation) return;
+			if (thumbs.has(shareUrl)) continue;
+			const src = byUrl.get(shareUrl);
+			if (!src) continue;
+			try {
+				const loaded = await $metrix.image.load(src);
+				if (gen !== generation || !visibleThumbUrls().has(shareUrl)) continue;
+				storeThumb(shareUrl, loaded.src);
+				$metrix.invalidate();
+			} catch {
+				if (gen !== generation) return;
+				storeThumb(shareUrl, null);
+			}
+		}
+	} finally {
+		enriching = false;
+	}
+}
+async function cacheLocalThumb(source, shareUrl) {
+	const gen = generation;
+	if (!store.support.image || !$metrix.image?.load) return;
+	if (!THUMB_TYPES.has(source.mime) || !source.size || source.size > THUMB_BYTES) return;
+	if (!visibleThumbUrls().has(shareUrl)) return;
+	try {
+		const data = source.bytes ?? await source.read({
+			offset: 0,
+			length: source.size
+		});
+		if (gen !== generation || data.byteLength > THUMB_BYTES || !visibleThumbUrls().has(shareUrl)) return;
+		const loaded = await $metrix.image.load(data);
+		if (gen !== generation || !visibleThumbUrls().has(shareUrl)) return;
+		storeThumb(shareUrl, loaded.src);
+		$metrix.invalidate();
+	} catch {}
+}
+// src/state/account.ts
+var TAB_KEY = "see.tab";
+function setListTab(next) {
+	if (store.listTab === next) return;
+	store.listExpanded = false;
+	store.listTab = next;
+	writeStored(TAB_KEY, next);
+	if (next === "recent") scheduleThumbEnrich();
+	$metrix.invalidate();
+}
+function cancelActiveUpload() {
+	if (store.batch && store.batch.phase !== "done") store.batch.controller.abort();
+}
+function stop() {
+	store.inflight?.abort();
+	store.inflight = null;
+	store.refreshJob = null;
+	store.composerAbort?.abort();
+	store.composerAbort = null;
+	for (const ctl of store.activeRequests) ctl.abort();
+	store.activeRequests.clear();
+	clearToast();
+	cancelActiveUpload();
+	resetThumbs();
+}
+function setToken(value) {
+	if (store.token === value) return;
+	stop();
+	store.sessionVersion++;
+	store.draftRevision++;
+	store.clipboardEpoch++;
+	store.token = value;
+	store.listExpanded = false;
+	store.account = emptyAccount();
+	store.composer = {
+		kind: "idle",
+		error: ""
+	};
+	store.batch = null;
+	store.qrFor = "";
+	store.confirmDelete = null;
+	resetThumbs();
+}
+async function copyText(value, options = {}) {
+	try {
+		await navigator.clipboard.writeText(value);
+		if (!options.quiet) showToast(options.toastMessage ?? tr("已复制", "Copied"), "success");
+		return true;
+	} catch {
+		if (!options.quiet) showToast(tr("复制失败，请重试", "Couldn't copy"), "error");
+		return false;
+	}
+}
+function copyShare(share, format = store.copyFormat) {
+	return copyText(formatShare(format, share), { toastMessage: format === "url" ? tr("已复制链接", "Link copied") : tr(`已复制 ${format.toUpperCase()}`, `Copied as ${format.toUpperCase()}`) });
+}
+async function notifyBackground(title, body) {
+	if (!store.support.notify) return;
+	let visible = $metrix.platform !== "linux" && $metrix.outputs?.()?.notch === "expanded";
+	try {
+		visible ||= Boolean((await $metrix.panel?.state())?.open);
+	} catch {}
+	if (visible) return;
+	try {
+		const note = new Notification(title, {
+			body,
+			tag: "see-bar"
+		});
+		note.onclick = () => void $metrix.panel?.open().catch(() => void 0);
+	} catch {}
+}
+function refresh() {
+	if (store.refreshJob) return store.refreshJob;
+	if (!store.token) return Promise.resolve();
+	const controller = new AbortController();
+	const access = store.token;
+	const version = store.sessionVersion;
+	store.inflight = controller;
+	$metrix.invalidate();
+	const job = (async () => {
+		for (const target of [
+			"usage",
+			"links",
+			"texts",
+			"files"
+		]) {
+			if (controller.signal.aborted || version !== store.sessionVersion) return;
+			try {
+				const data = await getApi(access, store.lang, target === "usage" ? "/usage" : `/${target}?page=1`, { signal: controller.signal });
+				if (controller.signal.aborted || version !== store.sessionVersion) return;
+				if (target === "usage") {
+					store.account.usage = data;
+					store.account.updatedAt = Date.now();
+					store.account.error = "";
+				} else {
+					if (target === "links") store.account.links = listOf(data);
+					if (target === "texts") store.account.texts = listOf(data);
+					if (target === "files") {
+						store.account.files = listOf(data);
+						scheduleThumbEnrich();
+					}
+					delete store.account.listErrors[target];
+				}
+			} catch (error) {
+				if (controller.signal.aborted || version !== store.sessionVersion) return;
+				const msg = errorText(error);
+				if (target === "usage") store.account.error = msg;
+				else store.account.listErrors[target] = msg;
+			}
+			if (target !== "files") try {
+				await waitWithSignal(100, controller.signal);
+			} catch {
+				return;
+			}
+		}
+	})().finally(() => {
+		if (store.inflight === controller) {
+			store.inflight = null;
+			store.refreshJob = null;
+			$metrix.invalidate();
+		}
+	});
+	store.refreshJob = job;
+	return job;
+}
+async function deleteShare(share) {
+	if (!store.token || !canDeleteShare(share)) return;
+	const version = store.sessionVersion;
+	const ctl = new AbortController();
+	store.activeRequests.add(ctl);
+	try {
+		if (share.kind === "link") {
+			await deleteShortUrl(store.token, store.lang, share.domain, share.slug, ctl.signal);
+			if (ctl.signal.aborted || version !== store.sessionVersion) return;
+			store.account.links = store.account.links.filter((item) => !(item.domain === share.domain && item.slug === share.slug));
+		} else if (share.kind === "text") {
+			await deleteTextShare(store.token, store.lang, share.domain, share.slug, ctl.signal);
+			if (ctl.signal.aborted || version !== store.sessionVersion) return;
+			store.account.texts = store.account.texts.filter((item) => !(item.domain === share.domain && item.slug === share.slug));
+		} else {
+			await deleteFile(store.token, store.lang, share.hash, ctl.signal);
+			if (ctl.signal.aborted || version !== store.sessionVersion) return;
+			store.account.files = store.account.files.filter((item) => item.hash !== share.hash);
+			dropThumb(share.url);
+		}
+		if (store.qrFor === share.url) store.qrFor = "";
+		showToast(tr("已删除", "Deleted"), "success");
+		refresh();
+	} catch (error) {
+		if (ctl.signal.aborted || version !== store.sessionVersion) return;
+		showToast(errorText(error), "error");
+	} finally {
+		store.activeRequests.delete(ctl);
+	}
 }
 // src/state/upload.ts
 var JOB_MS = 174e4;
@@ -1570,21 +1745,27 @@ function retryUpload() {
 	const sources = retryableUploadItems().map((item) => item.source);
 	return sources.length ? beginUpload(async () => sources) : Promise.resolve();
 }
+var capturing = false;
 async function captureAndUpload() {
 	if (!requireToken()) return;
-	if (uploadActive()) {
+	if (capturing || uploadActive()) {
 		showToast(tr("正在上传，请稍候", "Upload already in progress"));
 		return;
 	}
+	const version = store.sessionVersion;
+	capturing = true;
 	let png;
 	try {
 		png = await $metrix.system("desktop.captureRegion");
 	} catch (error) {
+		if (version !== store.sessionVersion) return;
 		const detail = errorText(error);
 		showToast(detail ? `${tr("无法截取屏幕", "Couldn't capture screen")}: ${detail}` : tr("无法截取屏幕", "Couldn't capture screen"), "error");
 		return;
+	} finally {
+		capturing = false;
 	}
-	if (!png) return;
+	if (!png || version !== store.sessionVersion || !store.token) return;
 	await beginUpload(async () => [bytesFile(screenshotName(), new Uint8Array(png), "image/png")]);
 }
 async function copyBatchRecords() {
@@ -1640,7 +1821,8 @@ async function publishShare(input, options = {}) {
 	const access = store.token;
 	const domain = store.customDomain;
 	const submittedDraft = options.fromComposer ? store.draft : null;
-	const ctl = options.fromComposer ? new AbortController() : void 0;
+	const ctl = new AbortController();
+	store.activeRequests.add(ctl);
 	if (options.fromComposer) {
 		store.composerAbort = ctl;
 		store.composer = { kind: "busy" };
@@ -1650,18 +1832,18 @@ async function publishShare(input, options = {}) {
 		const created = input.kind === "link" ? await createShortUrl(access, store.lang, {
 			targetUrl: input.url,
 			domain: domain || "s.ee"
-		}, ctl?.signal) : await createTextShare(access, store.lang, {
+		}, ctl.signal) : await createTextShare(access, store.lang, {
 			title: textTitle(input.content),
 			content: input.content,
 			textType: input.textType,
 			domain: domain || void 0
-		}, ctl?.signal);
-		if (version !== store.sessionVersion) return;
+		}, ctl.signal);
+		if (ctl.signal.aborted || version !== store.sessionVersion) return;
 		const shortUrl = created.short_url || created.short_link || created.url;
 		if (!shortUrl) throw new SeeError(tr("未返回分享链接", "No share link returned"));
 		const label = input.kind === "link" ? tr("短链已创建", "Short link created") : tr("文本已分享", "Text shared");
 		const copied = store.autoCopy ? await copyText(shortUrl, { quiet: true }) : false;
-		if (version !== store.sessionVersion) return;
+		if (ctl.signal.aborted || version !== store.sessionVersion) return;
 		store.composer = {
 			kind: "done",
 			url: shortUrl,
@@ -1674,7 +1856,7 @@ async function publishShare(input, options = {}) {
 		if (submittedDraft !== null && store.draft === submittedDraft) store.draft = "";
 		refresh();
 	} catch (error) {
-		if (version !== store.sessionVersion) return;
+		if (ctl.signal.aborted || version !== store.sessionVersion) return;
 		const msg = errorText(error);
 		if (options.fromComposer) store.composer = {
 			kind: "idle",
@@ -1685,7 +1867,8 @@ async function publishShare(input, options = {}) {
 			if (options.notify) await notifyBackground(input.kind === "link" ? tr("创建短链失败", "Couldn't shorten link") : tr("文本分享失败", "Couldn't share text"), msg);
 		}
 	} finally {
-		if (ctl && store.composerAbort === ctl) store.composerAbort = null;
+		store.activeRequests.delete(ctl);
+		if (store.composerAbort === ctl) store.composerAbort = null;
 		if (version === store.sessionVersion) $metrix.invalidate();
 	}
 }
@@ -1863,85 +2046,6 @@ function handleShareAction(action) {
 	const task = run();
 	action.waitUntil?.(task);
 }
-// src/config/theme.ts
-var SITE_URL = "https://s.ee";
-var BRAND_LIGHT = "#047857";
-var BRAND_LIGHT_TINT = "#d1fae5";
-var BRAND_LIGHT_BAR = "#0478571f";
-var BRAND_DARK = "#34d399";
-var BRAND_DARK_TINT = "#34d39926";
-var BRAND_CHART_DARK = "#00bb7f";
-var darkQuery;
-function prefersDark() {
-	if (darkQuery === void 0) {
-		const media = globalThis.matchMedia;
-		darkQuery = media ? media("(prefers-color-scheme: dark)") : null;
-		darkQuery?.addEventListener?.("change", () => $metrix.invalidate());
-	}
-	return darkQuery?.matches ?? true;
-}
-var brand = () => prefersDark() ? BRAND_DARK : BRAND_LIGHT;
-var brandTint = () => prefersDark() ? BRAND_DARK_TINT : BRAND_LIGHT_TINT;
-var brandBar = () => prefersDark() ? BRAND_DARK_TINT : BRAND_LIGHT_BAR;
-var brandFill = () => prefersDark() ? BRAND_CHART_DARK : BRAND_LIGHT;
-var brandButtonBg = brand;
-var brandButtonInk = () => prefersDark() ? "#052e24" : "#ffffff";
-var muted = () => prefersDark() ? "#adbfba" : "#53665e";
-var paper = () => prefersDark() ? "#101816" : "#f4f8f7";
-var card = () => prefersDark() ? "#192421" : "#ffffff";
-var rule = () => prefersDark() ? "#31423c" : "#d8e4df";
-var ICON_NAMES = {
-	expand: "ri:expand-up-down-line",
-	collapse: "ri:contract-up-down-line",
-	refresh: "ri:refresh-line",
-	settings: "ri:settings-3-line",
-	trash: "ri:delete-bin-line",
-	external: "ri:external-link-line",
-	upload: "ri:upload-cloud-2-line",
-	link: "ri:link",
-	text: "ri:file-text-line",
-	code: "ri:code-s-slash-line",
-	markdown: "ri:markdown-line",
-	file: "ri:file-line",
-	fileImage: "ri:image-line",
-	fileVideo: "ri:film-line",
-	fileAudio: "ri:music-2-line",
-	filePdf: "ri:file-pdf-2-line",
-	fileZip: "ri:file-zip-line",
-	copy: "ri:file-copy-line",
-	check: "ri:check-line",
-	checkCircle: "ri:checkbox-circle-line",
-	alert: "ri:error-warning-line",
-	info: "ri:information-line",
-	warning: "ri:alert-line",
-	close: "ri:close-line",
-	closeCircle: "ri:close-circle-line",
-	share: "ri:share-line",
-	clipboard: "ri:clipboard-line",
-	qr: "ri:qr-code-line",
-	crop: "ri:crop-line",
-	pin: "ri:pushpin-line",
-	pinFill: "ri:pushpin-fill",
-	lock: "ri:lock-fill",
-	unlock: "ri:lock-unlock-line",
-	barChart: "ri:bar-chart-2-line"
-};
-var SEE_SVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path fill=\"currentColor\" d=\"M12 2C7.55 2 4.55 5.4 4.35 10.4 9.35 10.2 12 7.55 12 2ZM22 12c0-4.45-3.4-7.45-8.4-7.65C13.8 9.35 16.45 12 22 12ZM12 22c4.45 0 7.45-3.4 7.65-8.4-5 .2-7.65 2.85-7.65 8.4ZM2 12c0 4.45 3.4 7.45 8.4 7.65C10.2 14.65 7.55 12 2 12Z\"/></svg>";
-function progressRingSvg(value) {
-	const circumference = 50.265;
-	const amount = Math.min(1, Math.max(0, value)) * circumference;
-	return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" opacity=".32" stroke-width="2.2"/>${amount > 0 ? `<circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="${amount.toFixed(2)} ${circumference}" transform="rotate(-90 10 10)"/>` : ""}</svg>`;
-}
-function fileIconName(mime) {
-	if (!mime) return "file";
-	if (mime.startsWith("image/")) return "fileImage";
-	if (mime.startsWith("video/")) return "fileVideo";
-	if (mime.startsWith("audio/")) return "fileAudio";
-	if (mime === "application/pdf") return "filePdf";
-	if (/zip|gzip|tar|7z|rar/.test(mime)) return "fileZip";
-	if (/^text\/|json|xml|yaml/.test(mime)) return "text";
-	return "file";
-}
 // src/ui/primitives.ts
 function h(type, props, ...children) {
 	return {
@@ -1994,13 +2098,21 @@ function spinIcon(size, textColor = "textMuted") {
 	});
 }
 var TONE_TEXT = {
-	success: "text-success",
-	warning: "text-warning",
-	danger: "text-danger",
+	get success() {
+		return `text-[${brand()}]`;
+	},
+	get warning() {
+		return `text-[${warning()}]`;
+	},
+	get danger() {
+		return `text-[${danger()}]`;
+	},
 	get accent() {
 		return `text-[${brand()}]`;
 	},
-	muted: "text-textMuted"
+	get muted() {
+		return `text-[${muted()}]`;
+	}
 };
 function toneText(tone) {
 	return TONE_TEXT[tone];
@@ -2038,7 +2150,10 @@ function toolButton(key, name, tooltip, onClick, options = {}) {
 		...options.disabled ? {} : { onClick }
 	}, options.spin ? spinIcon(iconSize, ink) : Icon(name, iconSize, options.active ? accent : ink));
 }
-function shareContextMenu(share) {
+function shareContextMenu(share, fromNotch = false) {
+	const openPanelIfNotch = () => {
+		if (fromNotch) $metrix.panel?.open?.().catch(() => void 0);
+	};
 	const items = [
 		{
 			label: tr("复制链接", "Copy link"),
@@ -2057,7 +2172,11 @@ function shareContextMenu(share) {
 		}] : [],
 		{
 			label: tr("显示二维码", "Show QR code"),
-			onClick: () => setQrFor(share.url)
+			onClick: () => {
+				if (fromNotch) openQrFor(share.url);
+				else setQrFor(share.url);
+				openPanelIfNotch();
+			}
 		},
 		{
 			label: tr("在浏览器中打开", "Open in browser"),
@@ -2066,7 +2185,10 @@ function shareContextMenu(share) {
 	];
 	if (canDeleteShare(share)) items.push({ separator: true }, {
 		label: tr("从 S.EE 永久删除…", "Delete from S.EE…"),
-		onClick: () => setConfirmDelete(share)
+		onClick: () => {
+			setConfirmDelete(share);
+			openPanelIfNotch();
+		}
 	});
 	return items;
 }
@@ -2095,7 +2217,7 @@ function shareListRow(share, compact) {
 	const drag = formatShare(store.copyFormat, share);
 	const subParts = [share.meta, share.createdAt ? ago(share.createdAt, store.lang) : ""].filter(Boolean);
 	const primaryText = compact ? { textColor: "#ffffff" } : {};
-	const mutedText = { textColor: compact ? "#ffffffaa" : muted() };
+	const mutedText = { textColor: compact ? "#ffffffc8" : muted() };
 	return h("ButtonBase", {
 		key: share.id,
 		height: compact ? 42 : 46,
@@ -2106,20 +2228,20 @@ function shareListRow(share, compact) {
 		label: share.title,
 		tooltip: `${share.url}\n${tr("点击复制 · 右键更多操作", "Click to copy · Right-click for actions")}`,
 		onClick: () => copyShare(share),
-		contextMenu: shareContextMenu(share),
+		contextMenu: shareContextMenu(share, compact),
 		dragData: { text: drag },
 		tw: compact ? "cursor-pointer hover:bg-[#ffffff14] active:opacity-80" : "cursor-pointer hover:bg-text/10 focus-visible:bg-text/15 active:opacity-80"
 	}, h("Row", { tw: "items-center gap-2.5 size-full min-w-0" }, shareAvatar(share, compact ? 26 : 30, compact), h("Column", { tw: "flex-1 min-w-0 gap-0.5" }, T(share.title || share.subtitle, {
 		tw: "text-[12.5px] font-medium truncate",
 		...primaryText
 	}), T(share.subtitle, {
-		tw: "text-[11px] text-textMuted font-mono truncate",
+		tw: "text-[11px] font-mono truncate",
 		...mutedText
 	})), h("Column", { tw: "items-end gap-0.5 shrink-0 max-w-[96px]" }, T(subParts[0] ?? " ", {
-		tw: "text-[11px] text-textMuted tabular-nums truncate",
+		tw: "text-[11px] tabular-nums truncate",
 		...mutedText
 	}), T(subParts[1] ?? " ", {
-		tw: "text-[10.5px] text-textMuted tabular-nums truncate",
+		tw: "text-[10.5px] tabular-nums truncate",
 		...mutedText
 	}))));
 }
@@ -2144,7 +2266,13 @@ function actionButton(label, onClick, options = {}) {
 	}));
 }
 function configView(compact = false) {
-	return h("Column", { tw: "flex-1 size-full min-h-0 items-center justify-center gap-2 px-8 py-6" }, Icon("share", 24, compact ? BRAND_DARK : brand()), T(tr("连接 S.EE", "Connect to S.EE"), { tw: "text-[14px] font-semibold text-center" }), T(tr("在 S.EE 创建 API 令牌并填入设置，即可查看统计并通过菜单栏、刘海屏或右键分享。", "Create an API token in S.EE and add it in settings to view stats and share from the menu bar, notch, or right-click."), { tw: "text-[12px] text-textMuted text-center leading-snug" }), $metrix.settings ? actionButton(tr("打开设置", "Open Settings"), () => $metrix.settings?.open({ section: "inputs" }), {
+	return h("Column", { tw: "flex-1 size-full min-h-0 items-center justify-center gap-2 px-8 py-6" }, Icon("share", 24, compact ? BRAND_DARK : brand()), T(tr("连接 S.EE", "Connect to S.EE"), {
+		tw: "text-[14px] font-semibold text-center",
+		...compact ? { textColor: "#ffffff" } : {}
+	}), T(tr("在 S.EE 创建 API 令牌并填入设置，即可查看统计并通过菜单栏、刘海屏或右键分享。", "Create an API token in S.EE and add it in settings to view stats and share from the menu bar, notch, or right-click."), {
+		tw: "text-[12px] text-center leading-snug",
+		textColor: compact ? "#ffffffcc" : muted()
+	}), $metrix.settings ? actionButton(tr("打开设置", "Open Settings"), () => $metrix.settings?.open({ section: "inputs" }), {
 		icon: "settings",
 		tone: "primary",
 		compact
@@ -2176,8 +2304,13 @@ function uploadStyle(compact) {
 		...compact ? { height: 92 } : {}
 	};
 }
-function queueRow(item, accent) {
-	const right = item.status === "queued" ? T(bytes(item.size), { tw: "text-[11px] text-textMuted shrink-0 tabular-nums" }) : item.status === "uploading" ? h("Progress", {
+function queueRow(item, accent, compact) {
+	const mutedInk = compact ? "#ffffffc8" : muted();
+	const dangerInk = compact ? "#ff847d" : danger();
+	const right = item.status === "queued" ? T(bytes(item.size), {
+		textColor: mutedInk,
+		tw: "text-[11px] shrink-0 tabular-nums"
+	}) : item.status === "uploading" ? h("Progress", {
 		value: item.size > 0 ? item.sent / item.size : -1,
 		width: 52,
 		height: 4,
@@ -2186,49 +2319,64 @@ function queueRow(item, accent) {
 		textColor: accent,
 		label: item.name,
 		shrink: 0
-	}) : item.status === "done" ? Icon("checkCircle", 14, accent) : Icon("alert", 14, "danger");
+	}) : item.status === "done" ? Icon("checkCircle", 14, accent) : Icon("alert", 14, dangerInk);
 	return h("Row", {
 		key: `q-${item.id}`,
 		tw: "items-center gap-2 h-[22px] min-w-0",
 		...item.status === "uploading" ? { scrollIntoView: { block: "nearest" } } : {}
-	}, Icon(fileIconName(item.mime), 14, "textMuted"), T(item.name, { tw: "flex-1 min-w-0 text-[12px] truncate" }), right);
+	}, Icon(fileIconName(item.mime), 14, mutedInk), T(item.name, {
+		tw: "flex-1 min-w-0 text-[12px] truncate",
+		...compact ? { textColor: "#ffffff" } : {}
+	}), right);
 }
 function uploadProgressCard(compact) {
 	const job = store.batch;
 	const accent = compact ? BRAND_DARK : brand();
+	const mutedInk = compact ? "#ffffffc8" : muted();
 	const handledCount = job.items.filter((i) => i.status === "done" || i.status === "failed").length;
 	const heading = job.items.length ? tr(`正在上传 ${Math.min(job.items.length, handledCount + 1)}/${job.items.length}`, `Uploading ${Math.min(job.items.length, handledCount + 1)} of ${job.items.length}`) : tr("正在准备…", "Preparing…");
 	return h("Column", {
 		key: "upload-progress",
 		...uploadStyle(compact),
 		maxHeight: 152
-	}, h("Row", { tw: "items-center gap-2.5 shrink-0" }, svgIcon(progressRingSvg(uploadProgress()), 20, accent), h("Column", { tw: "flex-1 min-w-0 gap-0.5" }, T(heading, { tw: "text-[12.5px] font-semibold truncate tabular-nums" }), T(job.items.length ? `${bytes(uploadSentBytes())} / ${bytes(job.total)}` : " ", { tw: "text-[11px] text-textMuted tabular-nums" })), toolButton("cancel-upload", "closeCircle", tr("取消上传", "Cancel upload"), cancelUpload, {
+	}, h("Row", { tw: "items-center gap-2.5 shrink-0" }, svgIcon(progressRingSvg(uploadProgress()), 20, accent), h("Column", { tw: "flex-1 min-w-0 gap-0.5" }, T(heading, {
+		tw: "text-[12.5px] font-semibold truncate tabular-nums",
+		...compact ? { textColor: "#ffffff" } : {}
+	}), T(job.items.length ? `${bytes(uploadSentBytes())} / ${bytes(job.total)}` : " ", {
+		textColor: mutedInk,
+		tw: "text-[11px] tabular-nums"
+	})), toolButton("cancel-upload", "closeCircle", tr("取消上传", "Cancel upload"), cancelUpload, {
 		compact,
 		size: 16,
 		disabled: job.controller.signal.aborted
 	})), job.items.length ? h("Scroll", {
 		tw: "min-h-0",
 		height: compact ? 22 : Math.min(job.items.length, 3) * 24 - 2
-	}, h("Column", { tw: "gap-0.5" }, ...job.items.map((item) => queueRow(item, accent)))) : null);
+	}, h("Column", { tw: "gap-0.5" }, ...job.items.map((item) => queueRow(item, accent, compact)))) : null);
 }
 function uploadResultCard(compact) {
 	const job = store.batch;
 	const accent = compact ? BRAND_DARK : brand();
+	const mutedInk = compact ? "#ffffffc8" : muted();
+	const dangerInk = compact ? "#ff847d" : danger();
+	const warningInk = compact ? "#f6c453" : warning();
 	const info = batchSummary(job);
 	const failed = job.items.filter((i) => i.status === "failed");
 	const retryable = retryableUploadItems();
-	const iconColor = info.tone === "success" ? accent : info.tone === "muted" ? "textMuted" : info.tone;
+	const iconColor = info.tone === "success" ? accent : info.tone === "danger" ? dangerInk : info.tone === "warning" ? warningInk : mutedInk;
 	return h("Column", {
 		key: "upload-result",
 		...uploadStyle(compact)
 	}, h("Row", { tw: "items-center gap-2 shrink-0" }, Icon(info.icon, 16, iconColor), h("Column", { tw: "flex-1 min-w-0 gap-0.5" }, T(info.title, {
 		tw: "text-[12.5px] font-semibold truncate",
-		tooltip: info.title
+		...compact ? { textColor: "#ffffff" } : {},
+		...info.title.length > 24 ? { tooltip: info.title } : {}
 	}), info.detail ? T(info.detail, {
-		tw: "text-[11px] text-textMuted",
+		textColor: mutedInk,
+		tw: "text-[11px]",
 		maxLines: 2,
 		wrap: true,
-		tooltip: info.detail
+		...info.detail.length > 28 ? { tooltip: info.detail } : {}
 	}) : null), retryable.length ? toolButton("retry-upload", "refresh", tr("重试上传", "Retry upload"), retryUpload, {
 		active: true,
 		compact,
@@ -2237,8 +2385,12 @@ function uploadResultCard(compact) {
 		tw: "gap-1 pl-6 min-h-0",
 		maxHeight: compact ? 32 : 104,
 		shrink: 1
-	}, ...failed.map((item) => h("Column", { key: `fail-${item.id}` }, T(item.name, { tw: "text-[11.5px] truncate" }), T(item.retryable ? item.error || tr("上传失败", "Upload failed") : tr("请重新选择文件后重试", "Select the file again to retry"), {
-		tw: "text-[11px] text-danger",
+	}, ...failed.map((item) => h("Column", { key: `fail-${item.id}` }, T(item.name, {
+		tw: "text-[11.5px] truncate",
+		...compact ? { textColor: "#ffffff" } : {}
+	}), T(item.retryable ? item.error || tr("上传失败", "Upload failed") : tr("请重新选择文件后重试", "Select the file again to retry"), {
+		textColor: dangerInk,
+		tw: "text-[11px]",
 		wrap: true
 	})))) : null);
 }
@@ -2268,7 +2420,7 @@ function notchIdleStage() {
 	const over = store.dropHover;
 	const toast = store.toast;
 	const doneSummary = store.batch?.phase === "done" && !batchNeedsAttention() ? batchSummary(store.batch) : null;
-	const statusColor = toast?.tone === "error" ? "#ff6166" : toast?.tone === "success" ? BRAND_DARK : "#ffffffcc";
+	const statusColor = toast?.tone === "error" ? "#ff847d" : toast?.tone === "success" ? BRAND_DARK : "#ffffffcc";
 	const hint = over ? tr("松开即可分享到 S.EE", "Release to share via S.EE") : toast ? toast.text : doneSummary ? doneSummary.title : tr("拖入文件、链接或文本分享", "Drop files, links, or text to share");
 	const hintIcon = over ? Icon("upload", 16, BRAND_DARK) : toast ? Icon(toast.tone === "error" ? "alert" : toast.tone === "success" ? "checkCircle" : "share", 16, statusColor) : doneSummary ? Icon("checkCircle", 16, BRAND_DARK) : Icon("upload", 16, "#ffffffb3");
 	return h("Column", {
@@ -2286,7 +2438,7 @@ function notchIdleStage() {
 		center: true,
 		borderWidth: 1,
 		borderStyle: "dashed",
-		borderColor: over ? BRAND_DARK : toast?.tone === "error" ? "#ff6166" : "#ffffff2b",
+		borderColor: over ? BRAND_DARK : toast?.tone === "error" ? "#ff847d" : "#ffffff2b",
 		background: over ? "#ffffff1f" : "#ffffff12",
 		tw: "cursor-pointer hover:bg-[#ffffff1c] active:opacity-80"
 	}, h("Row", { tw: "items-center gap-2 px-3" }, hintIcon, T(hint, {
@@ -2307,10 +2459,11 @@ function notchExpandedView() {
 		tw: "gap-2 w-full"
 	}, stage, ...latest.length ? latest.map((item) => shareListRow(item, true)) : [T(tr("还没有分享记录", "No recent shares yet"), {
 		tw: "text-[11.5px] text-center py-2",
-		textColor: "#ffffff80"
+		textColor: "#ffffffb8"
 	})]);
 }
 function notchView() {
+	if ($metrix.platform === "linux") return void 0;
 	const running = isUploading();
 	const pct = Math.round(uploadProgress() * 100);
 	const leading = svgIcon(running ? progressRingSvg(uploadProgress()) : SEE_SVG, 15, running ? BRAND_DARK : "#ffffff");
@@ -2354,13 +2507,13 @@ function header() {
 	const pinnable = store.panelState.mode === "window" && (store.support.topmost || store.panelState.alwaysOnTop);
 	const busy = isRefreshing();
 	const toast = store.toast;
-	const tone = toast?.tone === "error" ? prefersDark() ? "#ff958c" : "#b42318" : brand();
+	const tone = toast?.tone === "error" ? danger() : brand();
 	return h("Column", {
 		key: "header",
 		tw: "shrink-0"
 	}, h("Row", { tw: "items-center gap-1.5 pl-4 pr-2.5 pt-2.5 pb-2" }, toast ? h("Row", { tw: "flex-1 min-w-0 items-center gap-1.5" }, Icon(toast.tone === "error" ? "alert" : toast.tone === "success" ? "checkCircle" : "info", 15, tone), T(toast.text, {
 		role: "status",
-		tooltip: toast.text,
+		...toast.text.length > 24 ? { tooltip: toast.text } : {},
 		textColor: tone,
 		tw: "flex-1 min-w-0 text-[12px] font-medium truncate"
 	}), toolButton("dismiss-feedback", "close", tr("关闭提示", "Dismiss message"), clearToast)) : h("Row", { tw: "flex-1 min-w-0 items-center gap-1.5" }, svgIcon(SEE_SVG, 16, brand()), T(store.customDomain || "S.EE", { tw: "text-[15px] font-semibold truncate flex-1 min-w-0" })), store.support.capture ? toolButton("capture", "crop", tr("截图并上传", "Capture and upload"), () => captureAndUpload(), { disabled: uploadActive() }) : null, toolButton("pick", "upload", tr("上传文件…", "Upload files…"), () => pickFiles(), { disabled: uploadActive() }), toolButton("refresh", "refresh", tr("刷新", "Refresh"), () => refresh(), {
@@ -2441,7 +2594,8 @@ function quickShareBar() {
 		tw: disabled ? "" : "cursor-pointer hover:opacity-90 active:opacity-80",
 		...disabled ? {} : { onClick: () => submitComposer() }
 	}, busy ? spinIcon(16, brandButtonInk()) : Icon(actionIcon, 16, disabled ? brand() : brandButtonInk()))), state.kind === "idle" && state.error ? T(state.error, {
-		tw: "px-1 text-[11px] text-danger",
+		textColor: danger(),
+		tw: "px-1 text-[11px]",
 		wrap: true
 	}) : null, done ? h("Row", {
 		key: "composer-result",
@@ -2545,7 +2699,7 @@ function overviewSection() {
 		tw: `text-[18px] font-semibold tabular-nums truncate ${cell.tone ? toneText(cell.tone) : ""}`,
 		letterSpacing: -.2
 	}), T(cell.sub || " ", {
-		tooltip: cell.sub,
+		...cell.sub && cell.sub.length > 14 ? { tooltip: cell.sub } : {},
 		textColor: muted(),
 		tw: "text-[10.5px] text-textMuted tabular-nums truncate"
 	}))) : [
@@ -2682,7 +2836,8 @@ function sharesSection() {
 		tw: "cursor-pointer hover:bg-text/10 focus-visible:bg-text/15 active:opacity-80",
 		onClick: cycleCopyFormat
 	}, h("Row", { tw: "items-center gap-1" }, Icon("copy", 11, "textMuted"), T(formatShortLabel(store.copyFormat), { tw: "text-[11px] font-medium text-textMuted" })))), hasListErrors ? T(tr("部分记录未更新，请刷新重试", "Some records are unavailable. Refresh to retry."), {
-		tw: "px-4 text-[11px] text-warning",
+		textColor: warning(),
+		tw: "px-4 text-[11px]",
 		wrap: true
 	}) : null, listBody);
 }
@@ -2729,7 +2884,7 @@ function deleteDialog(target) {
 		tw: "text-[15px] font-semibold",
 		wrap: true,
 		maxLines: 2,
-		tooltip: title
+		...title.length > 36 ? { tooltip: title } : {}
 	}), T(tr("该记录将从 S.EE 永久删除，已分享的链接会立即失效。", "This item will be permanently removed from S.EE and its share link will stop working."), {
 		tw: "text-[12px] leading-snug",
 		textColor: muted(),
@@ -2749,16 +2904,19 @@ function shell() {
 	} : buildQuotaAlert(store.account.usage, store.lang);
 	const stage = isUploading() ? h("Box", { tw: "px-4 pt-2 shrink-0" }, uploadProgressCard(false)) : batchNeedsAttention() ? h("Box", { tw: "px-4 pt-2 shrink-0" }, uploadResultCard(false)) : null;
 	const target = store.confirmDelete;
+	const shortcuts = {
+		"CmdOrCtrl+R": () => refresh(),
+		"CmdOrCtrl+1": () => setRange("today"),
+		"CmdOrCtrl+2": () => setRange("month"),
+		"CmdOrCtrl+O": () => pickFiles(),
+		...store.support.paste ? { "CmdOrCtrl+V": () => shareClipboard({ preferPaste: true }) } : {},
+		...store.qrFor ? { Escape: () => setQrFor("") } : {}
+	};
+	const bannerColor = banner ? banner.tone === "danger" ? danger() : warning() : "";
 	return h("Column", {
 		tw: "size-full min-h-0",
 		focusRing: false,
-		shortcuts: {
-			"CmdOrCtrl+R": () => refresh(),
-			"CmdOrCtrl+1": () => setRange("today"),
-			"CmdOrCtrl+2": () => setRange("month"),
-			"CmdOrCtrl+O": () => pickFiles(),
-			...store.support.paste ? { "CmdOrCtrl+V": () => shareClipboard({ preferPaste: true }) } : {}
-		},
+		shortcuts,
 		...dropProps()
 	}, header(), quickShareBar(), stage, qrPreviewCard(), h("Scroll", {
 		key: "stats-scroll",
@@ -2766,8 +2924,9 @@ function shell() {
 	}, h("Column", { tw: "pb-3 gap-2" }, h("Column", { tw: "px-4 gap-3.5" }, banner ? h("Row", {
 		key: "status-banner",
 		tw: "items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-surface"
-	}, Icon("alert", 14, banner.tone === "danger" ? "#dc5056" : "#c28024"), T(banner.text, {
-		tw: `flex-1 min-w-0 text-[11.5px] ${banner.tone === "danger" ? "text-[#dc5056]" : "text-[#c28024]"}`,
+	}, Icon("alert", 14, bannerColor), T(banner.text, {
+		textColor: bannerColor,
+		tw: "flex-1 min-w-0 text-[11.5px]",
 		wrap: true
 	})) : null), sharesSection(), h("Column", {
 		tw: "mx-4 gap-3 p-3 rounded-xl",
@@ -2784,10 +2943,11 @@ function trayView() {
 	const running = isUploading();
 	const pct = Math.round(uploadProgress() * 100);
 	const svg = running ? progressRingSvg(uploadProgress()) : SEE_SVG;
-	const { usage, links, texts, files, error } = store.account;
+	const { usage, links, texts, files, error, listErrors } = store.account;
 	const today = shareTotal(usage, "today");
 	const visits = totalLinkVisits(links);
-	const tooltip = running ? tr(`正在上传 · ${pct}%`, `Uploading · ${pct}%`) : store.trayHover ? tr("松开即可上传到 S.EE", "Release to upload to S.EE") : usage ? tr(`S.EE · 今日 ${today} 次分享 · ${compactCount(visits)} 次访问`, `S.EE · ${today} shares today · ${compactCount(visits)} visits`) : "S.EE";
+	const visitsLabel = listErrors.links ? "—" : compactCount(visits);
+	const tooltip = running ? tr(`正在上传 · ${pct}%`, `Uploading · ${pct}%`) : store.trayHover ? tr("松开即可上传到 S.EE", "Release to upload to S.EE") : usage ? tr(`S.EE · 今日 ${today} 次分享 · ${visitsLabel} 次访问`, `S.EE · ${today} shares today · ${visitsLabel} visits`) : "S.EE";
 	const latest = store.token ? mergeRecentShares(links, texts, files, store.lang).slice(0, 5).map((item) => ({
 		label: item.title.length > 36 ? `${item.title.slice(0, 35)}…` : item.title,
 		tooltip: item.url,
@@ -2865,7 +3025,8 @@ function wBar(label, value, fraction, color) {
 		fontWeight: 600
 	})), h("Progress", {
 		value: clamp(fraction, 0, 1),
-		color
+		color,
+		label
 	}));
 }
 function wChart(points, color, height) {
@@ -2873,6 +3034,7 @@ function wChart(points, color, height) {
 	const hasValue = points.some((v) => v > 0);
 	return h("Chart", {
 		type: "bar",
+		label: tr("近 14 天分享趋势", "14-day share trend"),
 		...height ? { height } : {},
 		series: [{
 			color: hasValue ? color : "secondary",
@@ -2931,7 +3093,7 @@ function buildWidget(family) {
 	}), ...!listErrors.links ? ranked.slice(0, large ? 4 : 2).map((item) => large ? wBar(linkName(item), compactCount(num(item.visit_count)), num(item.visit_count) / max, accent) : h("Row", { gap: 8 }, h("Column", { width: 192 }, wText(linkName(item), { fontSize: 11 })), h("Spacer"), wText(compactCount(num(item.visit_count)), {
 		fontSize: 11,
 		fontWeight: 600
-	}))) : [], h("Spacer"), large && usage ? wText(tr(`存储 ${formatStorageMb(storage.usedMb)}${storage.unlimited ? "" : ` / ${formatStorageMb(storage.limitMb)}`} · ${compactCount(num(usage.file_count))} 个文件`, `Storage ${formatStorageMb(storage.usedMb)}${storage.unlimited ? "" : ` / ${formatStorageMb(storage.limitMb)}`} · ${compactCount(num(usage.file_count))} files`), {
+	}))) : [], h("Spacer"), large && usage ? wText(tr(`存储 ${formatStorageMb(storage.usedMb)}${!storage.unlimited && storage.limitMb ? ` / ${formatStorageMb(storage.limitMb)}` : ""} · ${compactCount(num(usage.file_count))} 个文件`, `Storage ${formatStorageMb(storage.usedMb)}${!storage.unlimited && storage.limitMb ? ` / ${formatStorageMb(storage.limitMb)}` : ""} · ${compactCount(num(usage.file_count))} files`), {
 		fontSize: 11,
 		color: "secondary"
 	}) : null);
@@ -2954,12 +3116,15 @@ async function scheduled(env) {
 function render(env) {
 	setLang(resolveLang(env));
 	syncInputs(env.inputs);
-	return renderWithThumbs(() => ({
-		tray: trayView(),
-		panel: panelView(),
-		notch: notchView(),
-		widget: widgetView()
-	}));
+	return renderWithThumbs(() => {
+		const notch = $metrix.platform === "linux" ? void 0 : notchView();
+		return {
+			tray: trayView(),
+			panel: panelView(),
+			...notch ? { notch } : {},
+			widget: widgetView()
+		};
+	});
 }
 async function event(name, payload) {
 	if (name === "lifecycle") {
@@ -2969,6 +3134,7 @@ async function event(name, payload) {
 				return;
 			case "stop":
 				stop();
+				stopThemeWatch();
 				await syncShortcut("");
 				return;
 			case "collapse":
@@ -2986,7 +3152,7 @@ async function event(name, payload) {
 		return;
 	}
 	if (name === "outputs") {
-		if (store.token && $metrix.outputs?.()?.notch === "expanded") scheduleThumbEnrich();
+		if (store.token && $metrix.platform !== "linux" && $metrix.outputs?.()?.notch === "expanded") scheduleThumbEnrich();
 		$metrix.invalidate();
 		return;
 	}

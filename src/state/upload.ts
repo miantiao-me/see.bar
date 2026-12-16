@@ -511,16 +511,21 @@ export function retryUpload(): Promise<void> {
   return sources.length ? beginUpload(async () => sources) : Promise.resolve();
 }
 
+let capturing = false;
+
 export async function captureAndUpload(): Promise<void> {
   if (!requireToken()) return;
-  if (uploadActive()) {
+  if (capturing || uploadActive()) {
     showToast(tr("正在上传，请稍候", "Upload already in progress"));
     return;
   }
+  const version = store.sessionVersion;
+  capturing = true;
   let png: ArrayBuffer | null;
   try {
     png = await $metrix.system("desktop.captureRegion");
   } catch (error) {
+    if (version !== store.sessionVersion) return;
     const detail = errorText(error);
     showToast(
       detail
@@ -529,8 +534,10 @@ export async function captureAndUpload(): Promise<void> {
       "error",
     );
     return;
+  } finally {
+    capturing = false;
   }
-  if (!png) return;
+  if (!png || version !== store.sessionVersion || !store.token) return;
   await beginUpload(async () => [bytesFile(screenshotName(), new Uint8Array(png), "image/png")]);
 }
 

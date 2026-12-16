@@ -24,7 +24,7 @@
 
 ## 安装与连接
 
-1. 需要 **Metrix.Bar 0.4.3+**。下载 [see.bar](dist/see.bar?raw=1) 并导入 [Metrix.Bar](https://metrix.bar/)。
+1. 需要 **Metrix.Bar 0.4.7+**。下载 [see.bar](dist/see.bar?raw=1) 并导入 [Metrix.Bar](https://metrix.bar/)。
 2. 前往 [S.EE](https://s.ee) 控制台创建一个 API 令牌（建议为本看板单独创建专用令牌）。
 3. 打开 Metrix.Bar 中的看板设置，填入 **API 令牌**，按需配置默认短链域名即可开始使用。
 
@@ -48,11 +48,12 @@
 | **短链域名**           | `s.ee`          | 可选，新建短链时默认使用的域名                         |
 | **分享后自动复制链接** | 开启            | 分享或上传完成后自动将链接复制到剪贴板                 |
 | **默认上传为私有文件** | 关闭            | 开启后上传的文件默认设为私有                           |
+| **截图上传全局快捷键** | _未设置_        | 可选，设置全局快捷键随时截取屏幕区域并上传到 S.EE      |
 
 ## 隐私与权限
 
 - **密钥仅存本地钥匙串**：API 令牌保存在你的操作系统钥匙串中，仅通过 HTTPS 发送给 `https://s.ee`。
-- **网络访问范围**：仅连接 `https://s.ee` 与 S.EE 官方图片 CDN（`files.seeusercontent.com`、`i.see.you`、`s2.loli.net`，用于加载缩略图）。
+- **网络访问范围**：仅连接 `https://s.ee`、S.EE 官方图片 CDN（`files.seeusercontent.com`、`i.see.you`、`s2.loli.net`，用于加载缩略图）以及 `https://esm.sh`（用于加载锁定版本的运行库）。
 - **右键菜单按需开关**：「通过 S.EE 分享」文件管理器右键动作可在 Metrix.Bar 看板设置中随时开启或关闭。
 
 ## 许可证

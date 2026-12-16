@@ -64,10 +64,11 @@ async function publishShare(
   const access = store.token;
   const domain = store.customDomain;
   const submittedDraft = options.fromComposer ? store.draft : null;
-  const ctl = options.fromComposer ? new AbortController() : undefined;
+  const ctl = new AbortController();
+  store.activeRequests.add(ctl);
 
   if (options.fromComposer) {
-    store.composerAbort = ctl!;
+    store.composerAbort = ctl;
     store.composer = { kind: "busy" };
     $metrix.invalidate();
   }
@@ -79,7 +80,7 @@ async function publishShare(
             access,
             store.lang,
             { targetUrl: input.url, domain: domain || "s.ee" },
-            ctl?.signal,
+            ctl.signal,
           )
         : await createTextShare(
             access,
@@ -90,9 +91,9 @@ async function publishShare(
               textType: input.textType,
               domain: domain || undefined,
             },
-            ctl?.signal,
+            ctl.signal,
           );
-    if (version !== store.sessionVersion) return;
+    if (ctl.signal.aborted || version !== store.sessionVersion) return;
 
     const shortUrl = created.short_url || created.short_link || created.url;
     if (!shortUrl) throw new SeeError(tr("未返回分享链接", "No share link returned"));
@@ -102,7 +103,7 @@ async function publishShare(
         ? tr("短链已创建", "Short link created")
         : tr("文本已分享", "Text shared");
     const copied = store.autoCopy ? await copyText(shortUrl, { quiet: true }) : false;
-    if (version !== store.sessionVersion) return;
+    if (ctl.signal.aborted || version !== store.sessionVersion) return;
 
     store.composer = { kind: "done", url: shortUrl, label, copied };
     const headline = copied
@@ -118,7 +119,7 @@ async function publishShare(
     }
     void refresh();
   } catch (error) {
-    if (version !== store.sessionVersion) return;
+    if (ctl.signal.aborted || version !== store.sessionVersion) return;
     const msg = errorText(error);
     if (options.fromComposer) {
       store.composer = { kind: "idle", error: msg };
@@ -134,7 +135,8 @@ async function publishShare(
       }
     }
   } finally {
-    if (ctl && store.composerAbort === ctl) store.composerAbort = null;
+    store.activeRequests.delete(ctl);
+    if (store.composerAbort === ctl) store.composerAbort = null;
     if (version === store.sessionVersion) $metrix.invalidate();
   }
 }

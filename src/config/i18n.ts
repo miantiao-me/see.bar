@@ -33,13 +33,17 @@ function detectLanguage(): Lang {
 let appLang: Lang = detectLanguage();
 
 export async function initLanguage(): Promise<void> {
-  if (await $metrix.caniuse?.("app.locale")) {
-    const locale = await $metrix.system("app.locale");
-    const next: Lang = isZhLocale(locale) ? "zh" : "en";
-    if (next !== appLang) {
-      appLang = next;
-      $metrix.invalidate();
+  try {
+    if (await $metrix.caniuse?.("app.locale")) {
+      const locale = await $metrix.system("app.locale");
+      const next: Lang = typeof locale === "string" && isZhLocale(locale) ? "zh" : "en";
+      if (next !== appLang) {
+        appLang = next;
+        $metrix.invalidate();
+      }
     }
+  } catch {
+    // Keep pre-warmed navigator language if host locale fails.
   }
 }
 

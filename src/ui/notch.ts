@@ -62,7 +62,7 @@ function notchIdleStage(): VNode {
   const doneSummary =
     store.batch?.phase === "done" && !batchNeedsAttention() ? batchSummary(store.batch) : null;
   const statusColor =
-    toast?.tone === "error" ? "#ff6166" : toast?.tone === "success" ? BRAND_DARK : "#ffffffcc";
+    toast?.tone === "error" ? "#ff847d" : toast?.tone === "success" ? BRAND_DARK : "#ffffffcc";
   const hint = over
     ? tr("松开即可分享到 S.EE", "Release to share via S.EE")
     : toast
@@ -98,7 +98,7 @@ function notchIdleStage(): VNode {
         center: true,
         borderWidth: 1,
         borderStyle: "dashed",
-        borderColor: over ? BRAND_DARK : toast?.tone === "error" ? "#ff6166" : "#ffffff2b",
+        borderColor: over ? BRAND_DARK : toast?.tone === "error" ? "#ff847d" : "#ffffff2b",
         background: over ? "#ffffff1f" : "#ffffff12",
         tw: "cursor-pointer hover:bg-[#ffffff1c] active:opacity-80",
       },
@@ -160,13 +160,14 @@ export function notchExpandedView(): VNode {
       : [
           T(tr("还没有分享记录", "No recent shares yet"), {
             tw: "text-[11.5px] text-center py-2",
-            textColor: "#ffffff80",
+            textColor: "#ffffffb8",
           }),
         ]),
   );
 }
 
 export function notchView() {
+  if ($metrix.platform === "linux") return undefined;
   const running = isUploading();
   const pct = Math.round(uploadProgress() * 100);
   const leading = svgIcon(

@@ -3,6 +3,9 @@ import { hasProtocol, joinURL, parseURL } from "ufo";
 import { t, type Lang } from "../config/i18n.ts";
 
 export const API_BASE = "https://s.ee/api/v1";
+export const API_ORIGIN = "https://s.ee";
+export const API_TIMEOUT_MS = 15_000;
+export const TUS_CHUNK_TIMEOUT_MS = 45_000;
 export const MiB = 1024 * 1024;
 export const MAX_FILES = 256;
 export const MAX_BATCH = 1024 * MiB;
@@ -138,11 +141,75 @@ export function listOf<T>(data: unknown): T[] {
   return Array.isArray(items) ? (items as T[]) : [];
 }
 
+export function waitWithSignal(ms: number, signal?: AbortSignal): Promise<void> {
+  if (signal?.aborted) return Promise.reject(signal.reason);
+  return new Promise((resolve, reject) => {
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(signal!.reason);
+    };
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    signal?.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
+export async function fetchWithTimeout(
+  url: string,
+  init: RequestInit = {},
+  timeoutMs = API_TIMEOUT_MS,
+  lang: Lang = "en",
+): Promise<Response> {
+  init.signal?.throwIfAborted();
+  const timeoutController = new AbortController();
+  let timedOut = false;
+  const signal = init.signal
+    ? AbortSignal.any([init.signal, timeoutController.signal])
+    : timeoutController.signal;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    timeoutController.abort();
+  }, timeoutMs);
+  try {
+    const response = await fetch(url, { ...init, signal });
+    // Apply the same deadline to body reads so stalled streams cannot lock refresh or uploads.
+    const body = await response.arrayBuffer();
+    return new Response(body.byteLength ? body : null, {
+      status: response.status,
+      statusText: response.statusText,
+      headers: response.headers,
+    });
+  } catch (error) {
+    if (timedOut && !init.signal?.aborted) {
+      throw new SeeError(t(lang, "请求超时，请稍后重试", "Request timed out; try again"), 408);
+    }
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function resolveTusUploadUrl(raw: string, lang: Lang): string {
+  const candidate = hasProtocol(raw) ? raw : joinURL(API_ORIGIN, raw);
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.origin !== API_ORIGIN || parsed.username || parsed.password) {
+      throw new Error("cross-origin");
+    }
+    return parsed.href;
+  } catch {
+    throw new SeeError(t(lang, "上传地址无效", "Invalid upload URL"));
+  }
+}
+
 export async function api<T>(
   token: string,
   lang: Lang,
   path: string,
   init: RequestInit = {},
+  timeoutMs = API_TIMEOUT_MS,
 ): Promise<T> {
   if (!token) throw new SeeError(t(lang, "缺少 API 令牌", "Missing API token"));
   const headers = new Headers(init.headers);
@@ -152,7 +219,7 @@ export async function api<T>(
     headers.set("Content-Type", "application/json");
   }
 
-  const res = await fetch(API_BASE + path, { ...init, headers });
+  const res = await fetchWithTimeout(API_BASE + path, { ...init, headers }, timeoutMs, lang);
   if (res.status === 401 || res.status === 403) {
     throw new SeeError(
       t(lang, "令牌无效或已过期，请在设置中更新", "Token invalid or expired; update in settings"),
@@ -193,7 +260,7 @@ export async function getApi<T>(
     return await api<T>(token, lang, path, init);
   } catch (error) {
     if (error instanceof SeeError && error.code === 429) {
-      await new Promise((resolve) => setTimeout(resolve, 900));
+      await waitWithSignal(900, init.signal ?? undefined);
       return api<T>(token, lang, path, init);
     }
     throw error;
@@ -239,8 +306,13 @@ export async function deleteShortUrl(
   lang: Lang,
   domain: string,
   slug: string,
+  signal?: AbortSignal,
 ): Promise<void> {
-  await api(token, lang, "/shorten", { method: "DELETE", body: JSON.stringify({ domain, slug }) });
+  await api(token, lang, "/shorten", {
+    method: "DELETE",
+    signal,
+    body: JSON.stringify({ domain, slug }),
+  });
 }
 
 export async function deleteTextShare(
@@ -248,12 +320,22 @@ export async function deleteTextShare(
   lang: Lang,
   domain: string,
   slug: string,
+  signal?: AbortSignal,
 ): Promise<void> {
-  await api(token, lang, "/text", { method: "DELETE", body: JSON.stringify({ domain, slug }) });
+  await api(token, lang, "/text", {
+    method: "DELETE",
+    signal,
+    body: JSON.stringify({ domain, slug }),
+  });
 }
 
-export async function deleteFile(token: string, lang: Lang, hash: string): Promise<void> {
-  await api(token, lang, `/file/delete/${encodeURIComponent(hash)}`, { method: "GET" });
+export async function deleteFile(
+  token: string,
+  lang: Lang,
+  hash: string,
+  signal?: AbortSignal,
+): Promise<void> {
+  await api(token, lang, `/file/delete/${encodeURIComponent(hash)}`, { method: "GET", signal });
 }
 
 /** Reads `[offset, offset + length)` from a FileSource in <= 1 MiB host slices. */
@@ -308,11 +390,17 @@ export async function uploadStreaming(
     form.append("file", new Blob([copy], { type: source.mime }), source.name);
     form.append("is_private", options.isPrivate ? "1" : "0");
     if (options.domain) form.append("domain", options.domain);
-    const uploaded = await api<FileItem>(token, lang, "/file/upload", {
-      method: "POST",
-      body: form,
-      signal,
-    });
+    const uploaded = await api<FileItem>(
+      token,
+      lang,
+      "/file/upload",
+      {
+        method: "POST",
+        body: form,
+        signal,
+      },
+      TUS_CHUNK_TIMEOUT_MS,
+    );
     onBytes(source.size);
     return { url: fileShareUrl(uploaded), file: uploaded };
   }
@@ -333,9 +421,7 @@ export async function uploadStreaming(
     return { url: fileShareUrl(session.existing_file), file: session.existing_file };
   }
 
-  const uploadUrl = hasProtocol(session.upload_url)
-    ? session.upload_url
-    : joinURL("https://s.ee", session.upload_url);
+  const uploadUrl = resolveTusUploadUrl(session.upload_url, lang);
 
   try {
     let offset = 0;
@@ -351,17 +437,22 @@ export async function uploadStreaming(
       if (!chunk.byteLength) throw new SeeError(t(lang, "文件读取中断", "File read interrupted"));
       const body = new Uint8Array(chunk.byteLength);
       body.set(chunk);
-      const res = await fetch(uploadUrl, {
-        method: "PATCH",
-        headers: {
-          Authorization: token,
-          "Tus-Resumable": "1.0.0",
-          "Upload-Offset": String(offset),
-          "Content-Type": "application/offset+octet-stream",
+      const res = await fetchWithTimeout(
+        uploadUrl,
+        {
+          method: "PATCH",
+          headers: {
+            Authorization: token,
+            "Tus-Resumable": "1.0.0",
+            "Upload-Offset": String(offset),
+            "Content-Type": "application/offset+octet-stream",
+          },
+          body,
+          signal,
         },
-        body,
-        signal,
-      });
+        TUS_CHUNK_TIMEOUT_MS,
+        lang,
+      );
       if (!res.ok) {
         throw new SeeError(`${t(lang, "上传失败", "Upload failed")} (${res.status})`, res.status);
       }
@@ -376,10 +467,15 @@ export async function uploadStreaming(
     );
     return { url: fileShareUrl(done.file, done.short_link), file: done.file };
   } catch (error) {
-    void fetch(uploadUrl, {
-      method: "DELETE",
-      headers: { Authorization: token, "Tus-Resumable": "1.0.0" },
-    }).catch(() => undefined);
+    void fetchWithTimeout(
+      uploadUrl,
+      {
+        method: "DELETE",
+        headers: { Authorization: token, "Tus-Resumable": "1.0.0" },
+      },
+      API_TIMEOUT_MS,
+      lang,
+    ).catch(() => undefined);
     throw error;
   }
 }

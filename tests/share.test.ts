@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { beforeEach, test, vi } from "vite-plus/test";
-import worker from "../src/index.ts";
 import { DIRECT_UPLOAD_LIMIT, MiB } from "../src/api/see.ts";
 import { bytesFile, extractTransferPayload } from "../src/domain/payload.ts";
 import {
@@ -9,6 +8,7 @@ import {
   formatStorageMb,
   mergeRecentShares,
 } from "../src/domain/stats.ts";
+import worker from "../src/index.ts";
 import { deleteShare, refresh, setListTab, setToken, stop } from "../src/state/account.ts";
 import {
   draftKind,
@@ -412,7 +412,7 @@ test("handles file-action right-click via payload.waitUntil and records explicit
   await new Promise((resolve) => setTimeout(resolve, 20));
   assert.equal(isUploading(), true);
   // Notch promotes an active activity while uploading.
-  assert.ok(notchView().activity?.id);
+  assert.ok(notchView()?.activity?.id);
 
   assert.ok(find(shell(), "取消上传"));
   click(find(notchExpandedView(), "取消上传"));
@@ -716,7 +716,7 @@ test("shares mixed native items in order and copies all links once", async () =>
   const waited: Promise<unknown>[] = [];
   globalThis.fetch = async (value) => respond(value);
   Object.assign($metrix, { secret: () => "fixture-token" });
-  const writeText = vi.fn(async (_text: string) => {});
+  const writeText = vi.fn<(text: string) => Promise<void>>(async () => {});
   Object.assign(navigator.clipboard, { writeText });
   await worker.event("share-action", {
     id: "share",

@@ -52,7 +52,7 @@ function wBar(label: string, value: string, fraction: number, color: string): VN
       h("Spacer"),
       wText(value, { fontSize: 12, fontWeight: 600 }),
     ),
-    h("Progress", { value: clamp(fraction, 0, 1), color }),
+    h("Progress", { value: clamp(fraction, 0, 1), color, label }),
   );
 }
 
@@ -61,6 +61,7 @@ function wChart(points: number[], color: string, height?: number): VNode | null 
   const hasValue = points.some((v) => v > 0);
   return h("Chart", {
     type: "bar",
+    label: tr("近 14 天分享趋势", "14-day share trend"),
     ...(height ? { height } : {}),
     series: [{ color: hasValue ? color : "secondary", points }],
   });
@@ -165,8 +166,8 @@ function buildWidget(family: Family): VNode {
     large && usage
       ? wText(
           tr(
-            `存储 ${formatStorageMb(storage.usedMb)}${storage.unlimited ? "" : ` / ${formatStorageMb(storage.limitMb)}`} · ${compactCount(num(usage.file_count))} 个文件`,
-            `Storage ${formatStorageMb(storage.usedMb)}${storage.unlimited ? "" : ` / ${formatStorageMb(storage.limitMb)}`} · ${compactCount(num(usage.file_count))} files`,
+            `存储 ${formatStorageMb(storage.usedMb)}${!storage.unlimited && storage.limitMb ? ` / ${formatStorageMb(storage.limitMb)}` : ""} · ${compactCount(num(usage.file_count))} 个文件`,
+            `Storage ${formatStorageMb(storage.usedMb)}${!storage.unlimited && storage.limitMb ? ` / ${formatStorageMb(storage.limitMb)}` : ""} · ${compactCount(num(usage.file_count))} files`,
           ),
           { fontSize: 11, color: "secondary" },
         )

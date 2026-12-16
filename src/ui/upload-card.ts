@@ -1,7 +1,10 @@
 import {
   BRAND_DARK,
   card,
+  danger,
+  muted,
   rule,
+  warning,
   NOTCH_STAGE_HEIGHT,
   brand,
   fileIconName,
@@ -32,10 +35,12 @@ function uploadStyle(compact: boolean) {
   };
 }
 
-function queueRow(item: UploadItem, accent: string): VNode {
+function queueRow(item: UploadItem, accent: string, compact: boolean): VNode {
+  const mutedInk = compact ? "#ffffffc8" : muted();
+  const dangerInk = compact ? "#ff847d" : danger();
   const right =
     item.status === "queued"
-      ? T(bytes(item.size), { tw: "text-[11px] text-textMuted shrink-0 tabular-nums" })
+      ? T(bytes(item.size), { textColor: mutedInk, tw: "text-[11px] shrink-0 tabular-nums" })
       : item.status === "uploading"
         ? h("Progress", {
             value: item.size > 0 ? item.sent / item.size : -1,
@@ -49,7 +54,7 @@ function queueRow(item: UploadItem, accent: string): VNode {
           })
         : item.status === "done"
           ? Icon("checkCircle", 14, accent)
-          : Icon("alert", 14, "danger");
+          : Icon("alert", 14, dangerInk);
 
   return h(
     "Row",
@@ -58,8 +63,11 @@ function queueRow(item: UploadItem, accent: string): VNode {
       tw: "items-center gap-2 h-[22px] min-w-0",
       ...(item.status === "uploading" ? { scrollIntoView: { block: "nearest" } } : {}),
     },
-    Icon(fileIconName(item.mime), 14, "textMuted"),
-    T(item.name, { tw: "flex-1 min-w-0 text-[12px] truncate" }),
+    Icon(fileIconName(item.mime), 14, mutedInk),
+    T(item.name, {
+      tw: "flex-1 min-w-0 text-[12px] truncate",
+      ...(compact ? { textColor: "#ffffff" } : {}),
+    }),
     right,
   );
 }
@@ -67,6 +75,7 @@ function queueRow(item: UploadItem, accent: string): VNode {
 export function uploadProgressCard(compact: boolean): VNode {
   const job = store.batch!;
   const accent = compact ? BRAND_DARK : brand();
+  const mutedInk = compact ? "#ffffffc8" : muted();
   const handledCount = job.items.filter((i) => i.status === "done" || i.status === "failed").length;
   const heading = job.items.length
     ? tr(
@@ -89,9 +98,13 @@ export function uploadProgressCard(compact: boolean): VNode {
       h(
         "Column",
         { tw: "flex-1 min-w-0 gap-0.5" },
-        T(heading, { tw: "text-[12.5px] font-semibold truncate tabular-nums" }),
+        T(heading, {
+          tw: "text-[12.5px] font-semibold truncate tabular-nums",
+          ...(compact ? { textColor: "#ffffff" } : {}),
+        }),
         T(job.items.length ? `${bytes(uploadSentBytes())} / ${bytes(job.total)}` : " ", {
-          tw: "text-[11px] text-textMuted tabular-nums",
+          textColor: mutedInk,
+          tw: "text-[11px] tabular-nums",
         }),
       ),
       toolButton("cancel-upload", "closeCircle", tr("取消上传", "Cancel upload"), cancelUpload, {
@@ -104,7 +117,11 @@ export function uploadProgressCard(compact: boolean): VNode {
       ? h(
           "Scroll",
           { tw: "min-h-0", height: compact ? 22 : Math.min(job.items.length, 3) * 24 - 2 },
-          h("Column", { tw: "gap-0.5" }, ...job.items.map((item) => queueRow(item, accent))),
+          h(
+            "Column",
+            { tw: "gap-0.5" },
+            ...job.items.map((item) => queueRow(item, accent, compact)),
+          ),
         )
       : null,
   );
@@ -113,11 +130,20 @@ export function uploadProgressCard(compact: boolean): VNode {
 export function uploadResultCard(compact: boolean): VNode {
   const job = store.batch!;
   const accent = compact ? BRAND_DARK : brand();
+  const mutedInk = compact ? "#ffffffc8" : muted();
+  const dangerInk = compact ? "#ff847d" : danger();
+  const warningInk = compact ? "#f6c453" : warning();
   const info = batchSummary(job);
   const failed = job.items.filter((i) => i.status === "failed");
   const retryable = retryableUploadItems();
   const iconColor =
-    info.tone === "success" ? accent : info.tone === "muted" ? "textMuted" : info.tone;
+    info.tone === "success"
+      ? accent
+      : info.tone === "danger"
+        ? dangerInk
+        : info.tone === "warning"
+          ? warningInk
+          : mutedInk;
 
   return h(
     "Column",
@@ -132,13 +158,18 @@ export function uploadResultCard(compact: boolean): VNode {
       h(
         "Column",
         { tw: "flex-1 min-w-0 gap-0.5" },
-        T(info.title, { tw: "text-[12.5px] font-semibold truncate", tooltip: info.title }),
+        T(info.title, {
+          tw: "text-[12.5px] font-semibold truncate",
+          ...(compact ? { textColor: "#ffffff" } : {}),
+          ...(info.title.length > 24 ? { tooltip: info.title } : {}),
+        }),
         info.detail
           ? T(info.detail, {
-              tw: "text-[11px] text-textMuted",
+              textColor: mutedInk,
+              tw: "text-[11px]",
               maxLines: 2,
               wrap: true,
-              tooltip: info.detail,
+              ...(info.detail.length > 28 ? { tooltip: info.detail } : {}),
             })
           : null,
       ),
@@ -173,12 +204,15 @@ export function uploadResultCard(compact: boolean): VNode {
             h(
               "Column",
               { key: `fail-${item.id}` },
-              T(item.name, { tw: "text-[11.5px] truncate" }),
+              T(item.name, {
+                tw: "text-[11.5px] truncate",
+                ...(compact ? { textColor: "#ffffff" } : {}),
+              }),
               T(
                 item.retryable
                   ? item.error || tr("上传失败", "Upload failed")
                   : tr("请重新选择文件后重试", "Select the file again to retry"),
-                { tw: "text-[11px] text-danger", wrap: true },
+                { textColor: dangerInk, tw: "text-[11px]", wrap: true },
               ),
             ),
           ),

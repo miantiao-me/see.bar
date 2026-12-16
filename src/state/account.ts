@@ -5,6 +5,7 @@ import {
   errorText,
   getApi,
   listOf,
+  waitWithSignal,
   type FileItem,
   type LinkItem,
   type TextItem,
@@ -43,8 +44,11 @@ export function stop(): void {
   store.refreshJob = null;
   store.composerAbort?.abort();
   store.composerAbort = null;
+  for (const ctl of store.activeRequests) ctl.abort();
+  store.activeRequests.clear();
   clearToast();
   cancelActiveUpload();
+  resetThumbs();
 }
 
 export function setToken(value: string): void {
@@ -91,7 +95,7 @@ export function copyShare(
 
 export async function notifyBackground(title: string, body: string): Promise<void> {
   if (!store.support.notify) return;
-  let visible = $metrix.outputs?.()?.notch === "expanded";
+  let visible = $metrix.platform !== "linux" && $metrix.outputs?.()?.notch === "expanded";
   try {
     visible ||= Boolean((await $metrix.panel?.state())?.open);
   } catch {
@@ -146,7 +150,13 @@ export function refresh(): Promise<void> {
         if (target === "usage") store.account.error = msg;
         else store.account.listErrors[target] = msg;
       }
-      if (target !== "files") await new Promise((resolve) => setTimeout(resolve, 100));
+      if (target !== "files") {
+        try {
+          await waitWithSignal(100, controller.signal);
+        } catch {
+          return;
+        }
+      }
     }
   })().finally(() => {
     if (store.inflight === controller) {
@@ -163,22 +173,24 @@ export function refresh(): Promise<void> {
 export async function deleteShare(share: ShareItem): Promise<void> {
   if (!store.token || !canDeleteShare(share)) return;
   const version = store.sessionVersion;
+  const ctl = new AbortController();
+  store.activeRequests.add(ctl);
   try {
     if (share.kind === "link") {
-      await deleteShortUrl(store.token, store.lang, share.domain!, share.slug!);
-      if (version !== store.sessionVersion) return;
+      await deleteShortUrl(store.token, store.lang, share.domain!, share.slug!, ctl.signal);
+      if (ctl.signal.aborted || version !== store.sessionVersion) return;
       store.account.links = store.account.links.filter(
         (item) => !(item.domain === share.domain && item.slug === share.slug),
       );
     } else if (share.kind === "text") {
-      await deleteTextShare(store.token, store.lang, share.domain!, share.slug!);
-      if (version !== store.sessionVersion) return;
+      await deleteTextShare(store.token, store.lang, share.domain!, share.slug!, ctl.signal);
+      if (ctl.signal.aborted || version !== store.sessionVersion) return;
       store.account.texts = store.account.texts.filter(
         (item) => !(item.domain === share.domain && item.slug === share.slug),
       );
     } else {
-      await deleteFile(store.token, store.lang, share.hash!);
-      if (version !== store.sessionVersion) return;
+      await deleteFile(store.token, store.lang, share.hash!, ctl.signal);
+      if (ctl.signal.aborted || version !== store.sessionVersion) return;
       store.account.files = store.account.files.filter((item) => item.hash !== share.hash);
       dropThumb(share.url);
     }
@@ -186,7 +198,9 @@ export async function deleteShare(share: ShareItem): Promise<void> {
     showToast(tr("已删除", "Deleted"), "success");
     void refresh();
   } catch (error) {
-    if (version !== store.sessionVersion) return;
+    if (ctl.signal.aborted || version !== store.sessionVersion) return;
     showToast(errorText(error), "error");
+  } finally {
+    store.activeRequests.delete(ctl);
   }
 }
