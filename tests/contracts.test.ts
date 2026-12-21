@@ -627,8 +627,8 @@ test("prevents concurrent captureAndUpload re-entry and drops stale capture afte
   assert.equal(uploadCalls, 0);
 });
 
-test("renders manifest with min-app-version 0.4.7 and version 0.4.1", () => {
+test("renders manifest with min-app-version 0.6.0 and version 0.4.2", () => {
   const xml = renderBar(manifest, "export default {};");
-  assert.match(xml, /min-app-version="0\.4\.7"/);
-  assert.match(xml, /version="0\.4\.1"/);
+  assert.match(xml, /min-app-version="0\.6\.0"/);
+  assert.match(xml, /version="0\.4\.2"/);
 });

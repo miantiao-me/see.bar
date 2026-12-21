@@ -24,7 +24,7 @@ Drag the completed link into another app or use the copy icon to put it on the c
 
 ## Install & Connect
 
-1. Requires **Metrix.Bar 0.4.7+**. Download [see.bar](dist/see.bar?raw=1) and import it into [Metrix.Bar](https://metrix.bar/).
+1. Requires **Metrix.Bar 0.6.0+**. Download [see.bar](dist/see.bar?raw=1) and import it into [Metrix.Bar](https://metrix.bar/).
 2. Create an API token in your [S.EE](https://s.ee) dashboard (a dedicated token for this dashboard is recommended).
 3. Open the dashboard settings in Metrix.Bar, paste your **API Token**, and optionally set a default short-link domain.
 

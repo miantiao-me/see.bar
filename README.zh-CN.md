@@ -24,7 +24,7 @@
 
 ## 安装与连接
 
-1. 需要 **Metrix.Bar 0.4.7+**。下载 [see.bar](dist/see.bar?raw=1) 并导入 [Metrix.Bar](https://metrix.bar/)。
+1. 需要 **Metrix.Bar 0.6.0+**。下载 [see.bar](dist/see.bar?raw=1) 并导入 [Metrix.Bar](https://metrix.bar/)。
 2. 前往 [S.EE](https://s.ee) 控制台创建一个 API 令牌（建议为本看板单独创建专用令牌）。
 3. 打开 Metrix.Bar 中的看板设置，填入 **API 令牌**，按需配置默认短链域名即可开始使用。
 
