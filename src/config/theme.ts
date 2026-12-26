@@ -1,5 +1,5 @@
 export const SITE_URL = "https://s.ee";
-export const PANEL_WIDTH = 360;
+export const PANEL_WIDTH = 380;
 export const PANEL_HEIGHT = 560;
 export const NOTCH_STAGE_HEIGHT = 92;
 

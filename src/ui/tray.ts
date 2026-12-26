@@ -2,7 +2,7 @@ import { SEE_SVG, SITE_URL, progressRingSvg } from "../config/theme.ts";
 import { compactCount, mergeRecentShares, shareTotal, totalLinkVisits } from "../domain/stats.ts";
 import { copyShare } from "../state/account.ts";
 import { shareClipboard } from "../state/composer.ts";
-import { isStale, openUrl, setTrayHover, store, tr } from "../state/store.ts";
+import { openUrl, setTrayHover, store, tr } from "../state/store.ts";
 import {
   dropFiles,
   isUploading,
@@ -31,10 +31,18 @@ export function trayView() {
           )
         : "S.EE";
 
+  const openSite = {
+    id: "open-site",
+    icon: "ri:external-link-line",
+    label: tr("打开 S.EE", "Open S.EE"),
+    onClick: () => openUrl(SITE_URL),
+  };
   const latest = store.token
     ? mergeRecentShares(links, texts, files, store.lang)
         .slice(0, 5)
         .map((item) => ({
+          id: item.id,
+          icon: "ri:file-copy-line",
           label: item.title.length > 36 ? `${item.title.slice(0, 35)}…` : item.title,
           tooltip: item.url,
           onClick: () => void copyShare(item),
@@ -44,24 +52,29 @@ export function trayView() {
   const menu: Record<string, unknown>[] = store.token
     ? [
         {
+          id: "share-clipboard",
+          icon: "ri:clipboard-line",
           label: tr("分享剪贴板内容", "Share clipboard"),
           disabled: uploadActive(),
           onClick: () => void shareClipboard({ preferPaste: false, notify: true }),
         },
         {
+          id: "upload-files",
+          icon: "ri:upload-2-line",
           label: tr("选择文件上传…", "Choose files to upload…"),
           disabled: uploadActive(),
           onClick: () => void pickFiles(),
         },
         ...(latest.length ? [{ separator: true }, ...latest] : []),
         { separator: true },
-        { label: tr("打开 S.EE", "Open S.EE"), onClick: () => openUrl(SITE_URL) },
+        openSite,
       ]
-    : [{ label: tr("打开 S.EE", "Open S.EE"), onClick: () => openUrl(SITE_URL) }];
+    : [openSite];
 
   return {
     title: running && store.batch?.items.length ? `${pct}%` : "",
-    error: error || (isStale() ? tr("账户数据已过期", "Account data is stale") : ""),
+    error,
+    hideDefaultRefresh: true,
     icon: `data:image/svg+xml,${encodeURIComponent(svg)}`,
     iconTemplate: true,
     tooltip,

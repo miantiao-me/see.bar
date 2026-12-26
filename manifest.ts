@@ -14,7 +14,7 @@ const SEE_ICON = `data:image/svg+xml,${encodeURIComponent(SEE_MARK)}`;
 const manifest: BarManifest = {
   id: "see",
   title: "S.EE",
-  version: "0.4.2",
+  version: "0.4.3",
   minAppVersion: "0.6.0",
   description:
     "Track S.EE usage and share short links, text, and files from the menu bar, notch, or right-click.",

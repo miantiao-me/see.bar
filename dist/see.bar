@@ -1,4 +1,4 @@
-<bar protocol-version="0" min-app-version="0.6.0" id="see" title="S.EE" version="0.4.2" description="Track S.EE usage and share short links, text, and files from the menu bar, notch, or right-click." icon="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%0A%20%20%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2386efac%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%232dd4bf%22%2F%3E%0A%20%20%3C%2FlinearGradient%3E%3C%2Fdefs%3E%0A%20%20%3Cpath%20d%3D%22M12%202C7.55%202%204.55%205.4%204.35%2010.4%209.35%2010.2%2012%207.55%2012%202Z%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M22%2012c0-4.45-3.4-7.45-8.4-7.65C13.8%209.35%2016.45%2012%2022%2012Z%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M12%2022c4.45%200%207.45-3.4%207.65-8.4-5%20.2-7.65%202.85-7.65%208.4Z%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M2%2012c0%204.45%203.4%207.45%208.4%207.65C10.2%2014.65%207.55%2012%202%2012Z%22%20fill%3D%22url(%23g)%22%2F%3E%0A%3C%2Fsvg%3E" category="utilities" refresh="5m" material="solid" open-mode="flyout" window-style="standard" widget="true" notch="true" homepage="https://github.com/miantiao-me/see.bar" license="Apache-2.0">
+<bar protocol-version="0" min-app-version="0.6.0" id="see" title="S.EE" version="0.4.3" description="Track S.EE usage and share short links, text, and files from the menu bar, notch, or right-click." icon="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%0A%20%20%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2386efac%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%232dd4bf%22%2F%3E%0A%20%20%3C%2FlinearGradient%3E%3C%2Fdefs%3E%0A%20%20%3Cpath%20d%3D%22M12%202C7.55%202%204.55%205.4%204.35%2010.4%209.35%2010.2%2012%207.55%2012%202Z%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M22%2012c0-4.45-3.4-7.45-8.4-7.65C13.8%209.35%2016.45%2012%2022%2012Z%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M12%2022c4.45%200%207.45-3.4%207.65-8.4-5%20.2-7.65%202.85-7.65%208.4Z%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M2%2012c0%204.45%203.4%207.45%208.4%207.65C10.2%2014.65%207.55%2012%202%2012Z%22%20fill%3D%22url(%23g)%22%2F%3E%0A%3C%2Fsvg%3E" category="utilities" refresh="5m" material="solid" open-mode="flyout" window-style="standard" widget="true" notch="true" homepage="https://github.com/miantiao-me/see.bar" license="Apache-2.0">
   <locale lang="zh-Hans" description="查看 S.EE 统计与用量，通过菜单栏、刘海屏或右键快速分享短链、文本与文件。" />
   <permissions>
     <network origin="https://s.ee" />
@@ -2266,26 +2266,26 @@ function actionButton(label, onClick, options = {}) {
 	}));
 }
 function configView(compact = false) {
-	return h("Column", { tw: "flex-1 size-full min-h-0 items-center justify-center gap-2 px-8 py-6" }, Icon("share", 24, compact ? BRAND_DARK : brand()), T(tr("连接 S.EE", "Connect to S.EE"), {
-		tw: "text-[14px] font-semibold text-center",
-		...compact ? { textColor: "#ffffff" } : {}
-	}), T(tr("在 S.EE 创建 API 令牌并填入设置，即可查看统计并通过菜单栏、刘海屏或右键分享。", "Create an API token in S.EE and add it in settings to view stats and share from the menu bar, notch, or right-click."), {
-		tw: "text-[12px] text-center leading-snug",
-		textColor: compact ? "#ffffffcc" : muted()
-	}), $metrix.settings ? actionButton(tr("打开设置", "Open Settings"), () => $metrix.settings?.open({ section: "inputs" }), {
+	const actions = [$metrix.settings && actionButton(tr("打开设置", "Open Settings"), () => $metrix.settings?.open({ section: "inputs" }), {
 		icon: "settings",
 		tone: "primary",
 		compact
-	}) : null, actionButton(tr("打开 S.EE 控制台", "Open S.EE console"), () => openUrl(SITE_URL), {
+	}), actionButton(tr("打开 S.EE 控制台", "Open S.EE console"), () => openUrl(SITE_URL), {
 		icon: "external",
 		tone: $metrix.settings ? void 0 : "primary",
 		compact
-	}));
+	})];
+	return h("Column", { tw: compact ? "w-full items-center gap-3 px-4 py-3" : "flex-1 size-full min-h-0 items-center justify-center gap-2 px-6 py-4" }, !compact && Icon("share", 24, brand()), !compact && T(tr("连接 S.EE", "Connect to S.EE"), { tw: "text-[14px] font-semibold text-center" }), T(tr("在 S.EE 控制台创建 API 令牌，然后填入看板设置。", "Create an API token in the S.EE console and enter it in dashboard settings."), {
+		tw: "text-[12px] text-center leading-snug",
+		maxWidth: 340,
+		wrap: true,
+		textColor: compact ? "#d4d4d8" : muted()
+	}), h("Row", { tw: "w-full flex-wrap gap-2 justify-center items-center pt-1" }, ...actions));
 }
 function panelFrame(child) {
 	return h("Themed", {
 		theme: prefersDark() ? "vantablack" : "white",
-		preferredWidth: 360,
+		preferredWidth: 380,
 		preferredHeight: store.token ? 560 : 264,
 		background: paper(),
 		tw: "size-full min-w-0 min-h-0 text-text"
@@ -2948,13 +2948,23 @@ function trayView() {
 	const visits = totalLinkVisits(links);
 	const visitsLabel = listErrors.links ? "—" : compactCount(visits);
 	const tooltip = running ? tr(`正在上传 · ${pct}%`, `Uploading · ${pct}%`) : store.trayHover ? tr("松开即可上传到 S.EE", "Release to upload to S.EE") : usage ? tr(`S.EE · 今日 ${today} 次分享 · ${visitsLabel} 次访问`, `S.EE · ${today} shares today · ${visitsLabel} visits`) : "S.EE";
+	const openSite = {
+		id: "open-site",
+		icon: "ri:external-link-line",
+		label: tr("打开 S.EE", "Open S.EE"),
+		onClick: () => openUrl(SITE_URL)
+	};
 	const latest = store.token ? mergeRecentShares(links, texts, files, store.lang).slice(0, 5).map((item) => ({
+		id: item.id,
+		icon: "ri:file-copy-line",
 		label: item.title.length > 36 ? `${item.title.slice(0, 35)}…` : item.title,
 		tooltip: item.url,
 		onClick: () => void copyShare(item)
 	})) : [];
 	const menu = store.token ? [
 		{
+			id: "share-clipboard",
+			icon: "ri:clipboard-line",
 			label: tr("分享剪贴板内容", "Share clipboard"),
 			disabled: uploadActive(),
 			onClick: () => void shareClipboard({
@@ -2963,23 +2973,20 @@ function trayView() {
 			})
 		},
 		{
+			id: "upload-files",
+			icon: "ri:upload-2-line",
 			label: tr("选择文件上传…", "Choose files to upload…"),
 			disabled: uploadActive(),
 			onClick: () => void pickFiles()
 		},
 		...latest.length ? [{ separator: true }, ...latest] : [],
 		{ separator: true },
-		{
-			label: tr("打开 S.EE", "Open S.EE"),
-			onClick: () => openUrl(SITE_URL)
-		}
-	] : [{
-		label: tr("打开 S.EE", "Open S.EE"),
-		onClick: () => openUrl(SITE_URL)
-	}];
+		openSite
+	] : [openSite];
 	return {
 		title: running && store.batch?.items.length ? `${pct}%` : "",
-		error: error || (isStale() ? tr("账户数据已过期", "Account data is stale") : ""),
+		error,
+		hideDefaultRefresh: true,
 		icon: `data:image/svg+xml,${encodeURIComponent(svg)}`,
 		iconTemplate: true,
 		tooltip,

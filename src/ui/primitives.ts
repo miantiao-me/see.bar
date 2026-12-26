@@ -337,36 +337,42 @@ export function actionButton(
 }
 
 export function configView(compact = false): VNode {
-  return h(
-    "Column",
-    { tw: "flex-1 size-full min-h-0 items-center justify-center gap-2 px-8 py-6" },
-    Icon("share", 24, compact ? BRAND_DARK : brand()),
-    T(tr("连接 S.EE", "Connect to S.EE"), {
-      tw: "text-[14px] font-semibold text-center",
-      ...(compact ? { textColor: "#ffffff" } : {}),
-    }),
-    T(
-      tr(
-        "在 S.EE 创建 API 令牌并填入设置，即可查看统计并通过菜单栏、刘海屏或右键分享。",
-        "Create an API token in S.EE and add it in settings to view stats and share from the menu bar, notch, or right-click.",
+  const actions = [
+    $metrix.settings &&
+      actionButton(
+        tr("打开设置", "Open Settings"),
+        () => $metrix.settings?.open({ section: "inputs" }),
+        { icon: "settings", tone: "primary", compact },
       ),
-      {
-        tw: "text-[12px] text-center leading-snug",
-        textColor: compact ? "#ffffffcc" : muted(),
-      },
-    ),
-    $metrix.settings
-      ? actionButton(
-          tr("打开设置", "Open Settings"),
-          () => $metrix.settings?.open({ section: "inputs" }),
-          { icon: "settings", tone: "primary", compact },
-        )
-      : null,
     actionButton(tr("打开 S.EE 控制台", "Open S.EE console"), () => openUrl(SITE_URL), {
       icon: "external",
       tone: $metrix.settings ? undefined : "primary",
       compact,
     }),
+  ];
+  return h(
+    "Column",
+    {
+      tw: compact
+        ? "w-full items-center gap-3 px-4 py-3"
+        : "flex-1 size-full min-h-0 items-center justify-center gap-2 px-6 py-4",
+    },
+    !compact && Icon("share", 24, brand()),
+    !compact &&
+      T(tr("连接 S.EE", "Connect to S.EE"), { tw: "text-[14px] font-semibold text-center" }),
+    T(
+      tr(
+        "在 S.EE 控制台创建 API 令牌，然后填入看板设置。",
+        "Create an API token in the S.EE console and enter it in dashboard settings.",
+      ),
+      {
+        tw: "text-[12px] text-center leading-snug",
+        maxWidth: 340,
+        wrap: true,
+        textColor: compact ? "#d4d4d8" : muted(),
+      },
+    ),
+    h("Row", { tw: "w-full flex-wrap gap-2 justify-center items-center pt-1" }, ...actions),
   );
 }
 

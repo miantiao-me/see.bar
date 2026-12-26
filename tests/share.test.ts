@@ -526,6 +526,10 @@ test("formats copy output as URL, Markdown, and HTML, toggles private/QR, and de
   // Tray right-click menu exposes quick clipboard share + recent shares without redundant panel/refresh items.
   const traySpec = trayView();
   assert.equal(traySpec.dropFiles, true);
+  assert.ok(traySpec.hideDefaultRefresh);
+  const actions = traySpec.menu.filter((item) => !item.separator);
+  assert.ok(actions.every((item) => item.id && String(item.icon).startsWith("ri:")));
+  assert.equal(new Set(actions.map((item) => item.id)).size, actions.length);
   assert.ok(traySpec.menu.some((entry) => entry.label === "分享剪贴板内容"));
   assert.ok(traySpec.menu.some((entry) => entry.label === "Beta"));
   assert.ok(!traySpec.menu.some((entry) => entry.label === "打开 S.EE 面板"));
